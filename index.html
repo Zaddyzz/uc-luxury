@@ -35,9 +35,20 @@ header{opacity:0;pointer-events:none;transition:opacity .8s}
 body.inside header{opacity:1;pointer-events:auto}
 #door{position:fixed;left:0;right:0;bottom:0;top:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(28px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));pointer-events:none;transition:opacity .6s}
 #door.in{opacity:0;transition:opacity .6s}
-#door .photo{position:absolute;inset:0;z-index:-1;background:#1b1712}
-#door .photo img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;transform-origin:50% 64%;transition:transform 2.2s cubic-bezier(.55,0,.25,1)}
-#door.zoom .photo img{transform:scale(1.9)}
+/* storefront photo: fixed-aspect box that covers the screen; the two glass doors are separate layers */
+#door .photo{position:absolute;left:50%;top:40%;z-index:-1;background:#1b1712;transition:transform 2.3s cubic-bezier(.55,0,.25,1) .25s}
+#door .photo>img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#door .wide{width:max(100vw,177.68vh);aspect-ratio:1672/941;transform:translate(-50%,-40%);transform-origin:50.1% 63.2%}
+#door .tall{display:none;width:max(100vw,56.28vh);aspect-ratio:941/1672;transform:translate(-50%,-40%);transform-origin:49.5% 57.7%}
+@media (max-aspect-ratio:1/1){#door .wide{display:none}#door .tall{display:block}}
+.doorway{position:absolute;overflow:hidden;display:flex}
+.wide .doorway{left:40.79%;top:40.91%;width:18.72%;height:44.63%}
+.tall .doorway{left:31.88%;top:41.99%;width:35.28%;height:31.46%}
+.leaf{height:100%;display:block;transition:transform 1.1s cubic-bezier(.6,0,.25,1)}
+.wide .leaf.l{width:50.16%}.wide .leaf.r{width:49.84%}
+.tall .leaf.l{width:51.2%}.tall .leaf.r{width:48.8%}
+#door.zoom .leaf.l{transform:translateX(-101%)}#door.zoom .leaf.r{transform:translateX(101%)}
+#door.zoom .wide,#door.zoom .tall{transform:translate(-50%,-40%) scale(2)}
 #door.zoom .welcome,#door.zoom .enter{opacity:0;transition:opacity .4s}
 #door{isolation:isolate}
 .welcome{margin:0;font-family:"Instrument Serif",serif;font-size:clamp(26px,4vw,40px);color:#fbf6ec;text-shadow:0 2px 16px rgb(0 0 0/.55)}
@@ -150,7 +161,14 @@ input,textarea{font:16px Jost,sans-serif;color:var(--ink);background:#fbfaf7;bor
 <canvas id="gl" aria-label="3D view of the UC Luxury boutique"></canvas>
 <div id="tags" aria-label="Stands"></div>
 <section id="door" aria-label="UC Luxury storefront">
-  <picture class="photo"><source media="(max-aspect-ratio: 1/1)" srcset="img/storefront-tall.webp"><img src="img/storefront-wide.webp" alt="The UC Luxury storefront at dusk, lit windows showing sneakers, clothes and watches"></picture>
+  <div class="photo wide" role="img" aria-label="The UC Luxury storefront at dusk, lit windows showing sneakers, clothes and watches">
+    <img src="img/open-wide.webp" alt="">
+    <div class="doorway"><img class="leaf l" src="img/door-wide-l.webp" alt=""><img class="leaf r" src="img/door-wide-r.webp" alt=""></div>
+  </div>
+  <div class="photo tall" role="img" aria-label="The UC Luxury storefront at dusk, lit windows showing sneakers, clothes and watches">
+    <img src="img/open-tall.webp" alt="">
+    <div class="doorway"><img class="leaf l" src="img/door-tall-l.webp" alt=""><img class="leaf r" src="img/door-tall-r.webp" alt=""></div>
+  </div>
   <p class="welcome">Welcome to <em>UC Luxury</em></p>
   <button class="enter" id="enter">Enter the boutique</button>
   <p class="nogl" id="nogl" hidden>Your browser can't show the 3D boutique. <a href="boutique-2d.html">Open the simple version</a>.</p>
