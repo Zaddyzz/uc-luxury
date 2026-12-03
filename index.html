@@ -34,8 +34,14 @@ header{position:fixed;inset:0 0 auto;height:var(--hdr);z-index:40;display:flex;a
 header{opacity:0;pointer-events:none;transition:opacity .8s}
 body.inside header{opacity:1;pointer-events:auto}
 #door{position:fixed;left:0;right:0;bottom:0;top:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(28px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));pointer-events:none;transition:opacity .6s}
-#door.in{opacity:0}
-.welcome{margin:0;font-family:"Instrument Serif",serif;font-size:clamp(26px,4vw,40px);color:var(--ink);text-shadow:0 1px 12px rgb(255 255 255/.6)}
+#door.in{opacity:0;transition:opacity .6s}
+#door .photo{position:absolute;inset:0;z-index:-1;background:#1b1712}
+#door .photo img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;transform-origin:50% 64%;transition:transform 2.2s cubic-bezier(.55,0,.25,1)}
+#door.zoom .photo img{transform:scale(1.9)}
+#door.zoom .welcome,#door.zoom .enter{opacity:0;transition:opacity .4s}
+#door{isolation:isolate}
+.welcome{margin:0;font-family:"Instrument Serif",serif;font-size:clamp(26px,4vw,40px);color:#fbf6ec;text-shadow:0 2px 16px rgb(0 0 0/.55)}
+.welcome em{color:var(--gold2)}
 .enter{pointer-events:auto;min-height:54px;padding:0 36px;border-radius:99px;background:#000;color:var(--gold2);font-weight:500;letter-spacing:.02em;box-shadow:0 10px 24px rgb(0 0 0/.3);white-space:nowrap}
 .nogl{pointer-events:auto;background:#fbf8f3;padding:12px 16px;border-radius:8px}
 #tags{position:fixed;inset:0;z-index:20;pointer-events:none}
@@ -144,6 +150,7 @@ input,textarea{font:16px Jost,sans-serif;color:var(--ink);background:#fbfaf7;bor
 <canvas id="gl" aria-label="3D view of the UC Luxury boutique"></canvas>
 <div id="tags" aria-label="Stands"></div>
 <section id="door" aria-label="UC Luxury storefront">
+  <picture class="photo"><source media="(max-aspect-ratio: 1/1)" srcset="img/storefront-tall.webp"><img src="img/storefront-wide.webp" alt="The UC Luxury storefront at dusk, lit windows showing sneakers, clothes and watches"></picture>
   <p class="welcome">Welcome to <em>UC Luxury</em></p>
   <button class="enter" id="enter">Enter the boutique</button>
   <p class="nogl" id="nogl" hidden>Your browser can't show the 3D boutique. <a href="boutique-2d.html">Open the simple version</a>.</p>
@@ -209,7 +216,7 @@ const save=()=>{try{localStorage.setItem("ucbag4",JSON.stringify(bag))}catch(e){
 /* ---------- entrance: the 3D scene walks you in ---------- */
 let moved=false;
 $("enter").addEventListener("click",()=>{if(!window.gl){$("nogl").hidden=false;return}
- $("door").classList.add("in");window.gl.enter(()=>{document.body.classList.add("inside");$("door").hidden=true;setTimeout(()=>$("hint").classList.add("gone"),6000)})});
+ $("door").classList.add("zoom");window.gl.enter(()=>{document.body.classList.add("inside");$("door").hidden=true;setTimeout(()=>$("hint").classList.add("gone"),6000)},()=>$("door").classList.add("in"))});
 $("hint").textContent=innerWidth<700?"Drag to look around · tap a stand":"Drag to look around · click a stand";
 /* stand labels on the floor + chip bar */
 const realN=k=>inCat(k).filter(p=>!p.sample).length,sampN=k=>inCat(k).filter(p=>p.sample).length;

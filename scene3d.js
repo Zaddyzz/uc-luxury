@@ -338,7 +338,7 @@ const SHOTS = {
 const ANCHOR = { sneakers: V(-5.8, 2.95, .6), clothes: V(-2.4, 2.05, -2.6), caps: V(.7, 2.95, -FZ), bags: V(3.4, 2.65, -FZ), perfume: V(5.9, 2.5, -1.0), watches: V(-1.2, 1.36, .75), jewellery: V(1.4, 1.36, .75), sunglasses: V(3.9, 1.45, 1.2) };
 
 const cam = { pos: SHOTS.outside[0].clone(), tgt: SHOTS.outside[1].clone(), yaw: 0, pitch: 0 };
-let tween = null, dirty = true, inside = false, atStand = null;
+let tween = null, dirty = true, inside = false, atStand = null, onThrough = null;
 resize();
 // tall phone screens: step the camera back and look a little further down so the whole stand fits
 function shot(key) {
@@ -403,8 +403,8 @@ function pick(e) { const k = hit(e); if (k && window.UC) window.UC.openStand(k);
 
 /* ---------- public API used by the page ---------- */
 window.gl = {
-  enter(done) {
-    if (inside) return;
+  enter(done, through) {
+    if (inside) return; onThrough = through || null;
     const t0 = performance.now(), slide = () => {
       const k = Math.min(1, (performance.now() - t0) / 900), e = ease(k);
       leafL.position.x = -.55 - e * 1.05; leafR.position.x = .55 + e * 1.05; dirty = true;
@@ -427,6 +427,7 @@ function frame(now) {
     if (k >= 1) { const d = tween.done; tween = null; d && d(); }
     dirty = true;
   }
+  if (onThrough && cam.pos.z < FZ + .9) { const f = onThrough; onThrough = null; f(); }
   if (!dirty) return; dirty = false;
   camera.position.copy(cam.pos);
   // yaw/pitch rotate the view direction around the camera, so dragging looks around the room
