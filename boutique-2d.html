@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UC Luxury — The Boutique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet boutique you walk into — warm paper, black ink, gold only where the brand lives.
+   IDEA: an illustrated UC Luxury store: storefront, then the floor with every stand, then you step up to one stand.
+   PICTURE: a drawn interior (sneaker wall, clothing rack, glass cases, shelves) holding the real cut-out products.
+   COLOUR and TYPE: paper, ink, the logo's gold on a black fascia; Instrument Serif + Jost.
+   LAYOUT: entrance screen → pannable floor with stand labels → zoom into a stand → line-up + close-up + bag. */
+:root{color-scheme:light;--paper:#efebe4;--ink:#161412;--mute:#776f64;--line:#d5cdc0;--gold:#a8823c;--gold2:#e9cf8f;--hdr:64px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow:hidden}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+em{font-family:"Instrument Serif",Georgia,serif;font-style:italic;color:var(--gold)}
+.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
+
+header{position:fixed;inset:0 0 auto;height:var(--hdr);z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(4vw,14px);background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.logo img{height:38px;width:auto}
+.where{font-size:14px;color:var(--mute);flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bagbtn{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px}
+.bagbtn b{background:var(--ink);color:var(--paper);border-radius:99px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px;font-weight:500}
+
+/* ---------- entrance ---------- */
+#door{position:fixed;inset:0;z-index:60;background:radial-gradient(90% 70% at 50% 35%,#f6f2ec,#e3dace);display:grid;place-items:center;overflow:hidden;transition:opacity .9s .55s,transform 1.4s cubic-bezier(.7,0,.2,1)}
+#door.in{transform:scale(1.9);opacity:0;pointer-events:none}
+.front{width:min(92vw,980px);aspect-ratio:16/10;position:relative;filter:drop-shadow(0 30px 40px rgb(22 20 18/.18))}
+.fascia{position:absolute;inset:0 0 auto;height:22%;background:#000;display:flex;align-items:center;justify-content:center;padding:1.2% 0}
+.fascia img{height:100%;width:auto;max-width:60%;object-fit:contain;mix-blend-mode:lighten}
+.shopwall{position:absolute;inset:22% 0 0;background:linear-gradient(#e9e2d7,#ddd3c4);display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:3%;padding:4% 4% 0}
+.window,.doors{position:relative;background:linear-gradient(135deg,rgb(255 255 255/.55),rgb(220 228 230/.35) 40%,rgb(255 255 255/.15));border:6px solid #1e1b18;border-bottom:0;overflow:hidden}
+.window img{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);max-height:44%;max-width:84%;height:auto;width:auto;filter:drop-shadow(0 8px 6px rgb(0 0 0/.2))}
+.window::after,.doors::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgb(255 255 255/.45) 38%,transparent 46%);pointer-events:none}
+.doors{display:flex;border-width:6px 6px 0}
+.leaf{flex:1;border-right:3px solid #1e1b18;transition:transform 1s cubic-bezier(.7,0,.2,1);background:linear-gradient(160deg,rgb(255 255 255/.5),rgb(210 220 222/.3))}
+.leaf+.leaf{border-right:0;border-left:3px solid #1e1b18}
+.leaf::before{content:"";display:block;width:4px;height:18%;background:#c9a45c;margin:60% 0 0 auto;margin-right:10%;border-radius:2px}
+.leaf+.leaf::before{margin-left:10%;margin-right:0}
+#door.in .leaf:first-child{transform:translateX(-102%)}#door.in .leaf:last-child{transform:translateX(102%)}
+.enter{position:absolute;left:50%;bottom:-74px;transform:translateX(-50%);min-height:52px;padding:0 34px;border-radius:99px;background:#000;color:var(--gold2);font-weight:500;letter-spacing:.02em;box-shadow:0 10px 24px rgb(0 0 0/.25);white-space:nowrap}
+.doorcopy{position:absolute;left:0;right:0;top:-64px;text-align:center}
+.doorcopy p{margin:0;font-family:"Instrument Serif",serif;font-size:clamp(22px,3vw,32px)}
+
+/* ---------- floor ---------- */
+#view{position:fixed;inset:var(--hdr) 0 0;overflow:hidden;touch-action:none;cursor:grab}
+#view.drag{cursor:grabbing}
+#scene{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;transition:transform 1.25s cubic-bezier(.7,0,.2,1)}
+#scene.nodelay{transition:none}
+#scene svg{display:block;width:1600px;height:900px}
+.hot{cursor:pointer}
+@media(hover:hover){.hot:hover .glow{opacity:.55}}
+.glow{opacity:0;transition:opacity .3s}
+.tag{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:99px;background:var(--ink);color:var(--paper);font-size:15px;white-space:nowrap;box-shadow:0 8px 18px rgb(22 20 18/.22);transition:transform .25s}
+.tag:hover{transform:translate(-50%,-100%) scale(1.06)}
+.tag small{color:var(--gold2);font-size:13px}
+.tag.soon{background:#fbf8f3;color:var(--ink);border:1px solid var(--line)}.tag.soon small{color:var(--mute)}
+#chips{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:8px;overflow-x:auto;padding:12px max(4vw,14px) calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgb(239 235 228/.95) 40%);scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+#chips button{flex:none;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:99px;background:#fbf8f3;font-size:14px}
+#chips button b{font-weight:500;color:var(--gold)}
+.hint{position:fixed;left:50%;top:calc(var(--hdr) + 14px);transform:translateX(-50%);z-index:30;background:rgb(22 20 18/.82);color:var(--paper);font-size:13px;padding:8px 14px;border-radius:99px;white-space:nowrap;transition:opacity .6s;pointer-events:none}
+
+/* ---------- stand (after zoom) ---------- */
+#stand{position:fixed;inset:var(--hdr) 0 0;z-index:35;overflow-y:auto;background:color-mix(in srgb,var(--paper) 80%,transparent);backdrop-filter:blur(7px);opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+#stand.open{opacity:1;visibility:visible;transition:opacity .6s}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.bar2{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px}
+.back{min-height:44px;font-size:14px;color:var(--mute)}
+.stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;min-height:calc(100vh - var(--hdr) - 80px);padding-block:12px 32px}
+.shelf{position:relative;z-index:1;height:clamp(300px,44vw,500px)}
+.fx{position:absolute;inset:0;pointer-events:none}
+.ledge{position:absolute;left:0;right:-4%;bottom:12%;height:2px;background:var(--ink);transform-origin:left;animation:draw 1s .1s cubic-bezier(.7,0,.2,1) both}
+.ledge::after{content:"";position:absolute;inset:2px 0 auto;height:28px;background:linear-gradient(rgb(22 20 18/.1),transparent)}
+.rail{position:absolute;left:0;right:-4%;top:6%;height:3px;background:var(--ink);transform-origin:left;animation:draw 1s .1s cubic-bezier(.7,0,.2,1) both}
+.case{position:absolute;inset:4% -2% 4% -2%;border:1px solid rgb(22 20 18/.25);background:linear-gradient(120deg,rgb(255 255 255/.5),rgb(255 255 255/.12) 35%,rgb(255 255 255/.4) 60%,rgb(255 255 255/.1));box-shadow:inset 0 0 40px rgb(255 255 255/.5);animation:fade .8s .1s both}
+.case::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12%;background:linear-gradient(#3b2f2a,#2a211d)}
+@keyframes draw{from{transform:scaleX(0)}}@keyframes fade{from{opacity:0}}
+.piece{position:absolute;left:0;bottom:12%;width:58%;height:78%;transform-origin:0 100%;transition:transform .9s cubic-bezier(.7,0,.2,1),opacity .6s;cursor:pointer}
+.fx-case .piece{left:4%;bottom:14%;height:68%}
+.fx-rail .piece{bottom:auto;top:5%;height:82%;transform-origin:0 0}.fx-rail .piece img{object-position:50% 0}
+.samp{display:inline-block;padding:3px 10px;border:1px solid var(--gold);border-radius:99px;color:var(--gold);font-size:12px}
+.piece .in{width:100%;height:100%;animation:slidein .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.35s + var(--i)*.09s)}
+@keyframes slidein{from{transform:translateX(40vw);opacity:0}}
+.bob,.tilt{width:100%;height:100%}
+.tilt{transition:transform .25s ease-out;transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.close .piece.front .bob{animation:hover 4.5s ease-in-out infinite}
+@keyframes hover{50%{transform:translateY(-14px)}}
+.piece img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 18px 14px rgb(22 20 18/.18))}
+.close .piece.front img{filter:drop-shadow(0 34px 22px rgb(22 20 18/.2))}
+.count{position:absolute;left:0;bottom:0;display:flex;align-items:center;gap:14px;font-size:13px;color:var(--mute)}
+.fx-case~.count,.shelf.fx-case .count{bottom:-6%}
+.count button{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:99px;color:var(--ink);background:#fbf8f3}
+.close .count{opacity:0;pointer-events:none}
+.info{position:relative;z-index:2}
+.kicker{font-size:13px;color:var(--mute);margin:0 0 6px}
+h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;margin:0}
+h1{font-size:clamp(44px,5.6vw,68px);line-height:.98;margin-bottom:14px;text-wrap:balance}
+h2{font-size:clamp(28px,3vw,38px);line-height:1}
+.price{font-size:18px;margin:0 0 14px;white-space:nowrap}
+.desc{color:var(--mute);max-width:40ch;margin:0 0 22px}
+.link{display:inline-flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--ink);font-weight:500}
+.btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:0 20px;border-radius:2px;background:var(--ink);color:var(--paper);font-weight:500;text-decoration:none}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.lbl{font-size:13px;color:var(--mute);margin:18px 0 8px}
+.chipset{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-width:52px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:2px;background:#fbf8f3}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.sw{display:flex;gap:10px}
+.sw button{width:44px;height:44px;border-radius:50%;border:3px solid var(--paper);box-shadow:0 0 0 1px var(--line)}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.turn{display:inline-flex;gap:8px;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:99px;font-size:14px}
+.note{font-size:13px;color:var(--mute);min-height:20px;margin-top:8px}
+.empty{grid-column:1/-1;text-align:center;padding:24px 0 48px}
+.empty .art{height:clamp(220px,34vw,340px);position:relative;max-width:720px;margin:0 auto 18px}
+.empty p{color:var(--mute);margin:8px auto 22px;max-width:46ch}
+.empty .btn{display:inline-flex;width:auto;gap:24px}
+
+/* ---------- bag ---------- */
+.layer{position:fixed;inset:0;z-index:70;display:none}.layer.open{display:block}
+.scrim{position:absolute;inset:0;background:rgb(22 20 18/.4)}
+.panel{position:absolute;right:0;top:0;bottom:0;width:min(440px,100%);background:var(--paper);display:flex;flex-direction:column;box-shadow:-20px 0 40px rgb(0 0 0/.2)}
+.ph2{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
+.ph2 h2{font-size:30px}
+.x{min-width:44px;min-height:44px;font-size:24px}
+.lines{flex:1;overflow-y:auto;padding:6px 20px}
+.line{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.line img{width:72px;height:60px;object-fit:contain}.line p{margin:0}.m{font-size:13px;color:var(--mute)}
+.qty{display:flex;align-items:center;gap:6px;margin-top:4px}.qty button{min-width:36px;min-height:36px;border:1px solid var(--line);border-radius:2px}
+.foot{padding:16px 20px 22px;border-top:1px solid var(--line)}
+.tot{display:flex;justify-content:space-between;gap:12px;font-size:18px;margin-bottom:12px}
+form{display:grid;gap:10px}
+input,textarea{font:16px Jost,sans-serif;color:var(--ink);background:#fbfaf7;border:1px solid var(--line);border-radius:2px;padding:12px;min-height:44px;width:100%}
+.wa{background:#1f6b45;justify-content:center}.ps{background:none;color:var(--mute);border:1px dashed var(--line);justify-content:center}
+.err{color:#9a3b25;font-size:13px;min-height:18px}
+.nobag{text-align:center;color:var(--mute);padding:48px 0}
+
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr);min-height:0}.shelf{height:clamp(270px,76vw,430px)}}
+@media(max-width:600px){.piece{width:72%}.where{display:none}.front{aspect-ratio:4/5}.shopwall{grid-template-columns:1fr 1.6fr 1fr;gap:4%}.fascia{height:18%}.shopwall{inset:18% 0 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#" id="home" aria-label="UC Luxury, back to the boutique floor"><img src="img/logo-ink.webp" alt="UC Luxury"></a>
+  <span class="where" id="where">The boutique</span>
+  <button class="bagbtn" id="openBag" aria-label="Open bag">Bag <b id="count">0</b></button>
+</header>
+
+<!-- entrance -->
+<section id="door" aria-label="UC Luxury storefront">
+  <div class="front">
+    <div class="doorcopy"><p>Welcome to <em>UC Luxury</em></p></div>
+    <div class="fascia"><img src="img/logo.webp" alt="UC Luxury"></div>
+    <div class="shopwall">
+      <div class="window"><img src="img/ol-side.webp" alt=""></div>
+      <div class="doors"><div class="leaf"></div><div class="leaf"></div></div>
+      <div class="window"><img src="img/pd-green.webp" alt=""></div>
+    </div>
+    <button class="enter" id="enter">Enter the boutique</button>
+  </div>
+</section>
+
+<!-- boutique floor -->
+<div id="view" aria-label="Boutique floor. Choose a stand.">
+  <div id="scene">
+  <svg viewBox="0 0 1600 900" aria-hidden="true">
+    <defs>
+      <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3eee6"/><stop offset="1" stop-color="#e4dbcd"/></linearGradient>
+      <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7b193"/><stop offset="1" stop-color="#a98f70"/></linearGradient>
+      <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity=".12"/><stop offset=".6" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>
+      <radialGradient id="pool"><stop offset="0" stop-color="#160f08" stop-opacity=".28"/><stop offset="1" stop-color="#160f08" stop-opacity="0"/></radialGradient>
+      <g id="hanger"><path d="M0 0 v-8 a5 5 0 1 1 5 -5" fill="none" stroke="#6d655c" stroke-width="2"/><path d="M0 0 L-24 14 H24 Z" fill="none" stroke="#6d655c" stroke-width="2" stroke-linejoin="round"/></g>
+      <g id="cab"><rect x="0" y="100" width="300" height="100" fill="#221e1b"/><rect x="0" y="96" width="300" height="6" fill="#3a332d"/><rect x="4" y="74" width="292" height="24" fill="#3b2f2a"/><rect x="0" y="0" width="300" height="100" fill="url(#glass)" stroke="#1d1a17" stroke-opacity=".35"/><path d="M40 0 L10 100 M120 0 L90 100" stroke="#fff" stroke-opacity=".35" stroke-width="6"/></g>
+    </defs>
+    <rect width="1600" height="575" fill="url(#wall)"/>
+    <rect y="560" width="1600" height="15" fill="#d3c8b6"/>
+    <polygon points="0,575 1600,575 1600,900 0,900" fill="url(#floor)"/>
+    <g stroke="#8d7558" stroke-opacity=".28" stroke-width="2">
+      <line x1="800" y1="575" x2="800" y2="900"/><line x1="680" y1="575" x2="440" y2="900"/><line x1="920" y1="575" x2="1160" y2="900"/><line x1="560" y1="575" x2="80" y2="900"/><line x1="1040" y1="575" x2="1520" y2="900"/><line x1="440" y1="575" x2="-280" y2="900"/><line x1="1160" y1="575" x2="1880" y2="900"/>
+      <line x1="0" y1="640" x2="1600" y2="640" stroke-opacity=".14"/><line x1="0" y1="740" x2="1600" y2="740" stroke-opacity=".14"/>
+    </g>
+    <g fill="url(#beam)">
+      <polygon points="250,6 280,6 420,560 110,560"/><polygon points="695,6 725,6 870,560 550,560"/><polygon points="1040,6 1070,6 1160,330 950,330"/><polygon points="1360,6 1390,6 1520,540 1230,540"/>
+    </g>
+    <g fill="#1e1b18"><rect x="250" y="0" width="30" height="8"/><rect x="695" y="0" width="30" height="8"/><rect x="1040" y="0" width="30" height="8"/><rect x="1360" y="0" width="30" height="8"/></g>
+
+    <!-- sneaker wall -->
+    <g class="hot" data-stand="sneakers">
+      <rect class="glow" x="58" y="108" width="414" height="434" fill="#fff" opacity="0"/>
+      <rect x="70" y="120" width="390" height="410" fill="#e5ddd0"/>
+      <g fill="#24201c"><rect x="82" y="250" width="366" height="6"/><rect x="82" y="378" width="366" height="6"/><rect x="82" y="506" width="366" height="6"/></g>
+      <g fill="#000" opacity=".07"><rect x="82" y="256" width="366" height="14"/><rect x="82" y="384" width="366" height="14"/><rect x="82" y="512" width="366" height="14"/></g>
+      <image href="img/ol-side.webp" x="96" y="174" width="160" height="76" preserveAspectRatio="xMidYMax meet"/>
+      <image href="img/sv-side.webp" x="270" y="162" width="160" height="88" preserveAspectRatio="xMidYMax meet"/>
+      <image href="img/ol-front.webp" x="110" y="310" width="90" height="68" preserveAspectRatio="xMidYMax meet" opacity=".0"/>
+    </g>
+    <!-- clothing rack -->
+    <g class="hot" data-stand="clothes">
+      <rect class="glow" x="505" y="150" width="410" height="420" fill="#fff" opacity="0"/>
+      <ellipse cx="710" cy="566" rx="210" ry="16" fill="url(#pool)"/>
+      <g stroke="#2a2622" stroke-width="5" stroke-linecap="round"><line x1="540" y1="204" x2="540" y2="556"/><line x1="880" y1="204" x2="880" y2="556"/><line x1="520" y1="556" x2="560" y2="556"/><line x1="860" y1="556" x2="900" y2="556"/><line x1="530" y1="204" x2="890" y2="204"/></g>
+      <image href="img/ai-shirt.webp" x="640" y="200" width="150" height="190" preserveAspectRatio="xMidYMin meet"/><use href="#hanger" x="590" y="222"/><use href="#hanger" x="640" y="222"/><use href="#hanger" x="690" y="222"/><use href="#hanger" x="740" y="222"/><use href="#hanger" x="790" y="222"/><use href="#hanger" x="840" y="222"/>
+    </g>
+    <!-- caps peg wall -->
+    <g class="hot" data-stand="caps">
+      <rect class="glow" x="950" y="110" width="210" height="250" fill="#fff" opacity="0"/>
+      <rect x="962" y="122" width="186" height="226" fill="#e5ddd0"/>
+      <image href="img/ai-cap.webp" x="1008" y="196" width="94" height="76" preserveAspectRatio="xMidYMax meet"/><g fill="#2a2622"><circle cx="1000" cy="170" r="5"/><circle cx="1055" cy="170" r="5"/><circle cx="1110" cy="170" r="5"/><circle cx="1000" cy="240" r="5"/><circle cx="1055" cy="240" r="5"/><circle cx="1110" cy="240" r="5"/><circle cx="1000" cy="310" r="5"/><circle cx="1055" cy="310" r="5"/><circle cx="1110" cy="310" r="5"/></g>
+    </g>
+    <!-- bag cubes -->
+    <g class="hot" data-stand="bags">
+      <rect class="glow" x="1188" y="108" width="374" height="264" fill="#fff" opacity="0"/>
+      <g fill="#e8e0d3" stroke="#c4b8a3" stroke-width="3"><rect x="1200" y="120" width="116" height="116"/><rect x="1316" y="120" width="116" height="116"/><image href="img/ai-bag.webp" x="1328" y="132" width="92" height="100" preserveAspectRatio="xMidYMax meet"/><rect x="1432" y="120" width="116" height="116"/><rect x="1200" y="236" width="116" height="116"/><rect x="1316" y="236" width="116" height="116"/><rect x="1432" y="236" width="116" height="116"/></g>
+    </g>
+    <!-- perfume glass shelves -->
+    <g class="hot" data-stand="perfume">
+      <rect class="glow" x="1188" y="384" width="374" height="172" fill="#fff" opacity="0"/>
+      <rect x="1200" y="396" width="348" height="150" fill="#e5ddd0"/>
+      <g fill="#fff" opacity=".85"><rect x="1210" y="458" width="328" height="4"/><rect x="1210" y="530" width="328" height="4"/></g>
+      <g fill="#f6e7b8" opacity=".5"><rect x="1210" y="440" width="328" height="18"/><rect x="1210" y="512" width="328" height="18"/></g><image href="img/ai-perfume.webp" x="1344" y="402" width="60" height="56" preserveAspectRatio="xMidYMax meet"/>
+    </g>
+    <!-- watch case -->
+    <g class="hot" data-stand="watches">
+      <rect class="glow" x="545" y="602" width="370" height="250" fill="#fff" opacity="0"/>
+      <ellipse cx="730" cy="840" rx="200" ry="18" fill="url(#pool)"/>
+      <use href="#cab" x="580" y="630"/>
+      <image href="img/pd-rose.webp" x="600" y="642" width="56" height="64" preserveAspectRatio="xMidYMax meet"/>
+      <image href="img/pd-green.webp" x="664" y="642" width="56" height="64" preserveAspectRatio="xMidYMax meet"/>
+      <image href="img/cr-sky.webp" x="738" y="642" width="56" height="64" preserveAspectRatio="xMidYMax meet"/>
+      <image href="img/cr-blue.webp" x="806" y="642" width="56" height="64" preserveAspectRatio="xMidYMax meet"/>
+      <use href="#cab" x="580" y="630" opacity=".0"/>
+      <rect x="580" y="630" width="300" height="100" fill="url(#glass)" opacity=".55"/>
+    </g>
+    <!-- jewellery case -->
+    <g class="hot" data-stand="jewellery">
+      <rect class="glow" x="955" y="602" width="340" height="250" fill="#fff" opacity="0"/>
+      <ellipse cx="1125" cy="840" rx="185" ry="18" fill="url(#pool)"/>
+      <use href="#cab" x="975" y="630"/>
+      <image href="img/ai-chain.webp" x="1010" y="650" width="230" height="58" preserveAspectRatio="xMidYMax meet"/><rect x="975" y="630" width="300" height="100" fill="url(#glass)" opacity=".55"/>
+    </g>
+    <!-- sunglasses plinth -->
+    <g class="hot" data-stand="sunglasses">
+      <rect class="glow" x="1330" y="590" width="220" height="262" fill="#fff" opacity="0"/>
+      <ellipse cx="1440" cy="842" rx="110" ry="14" fill="url(#pool)"/>
+      <rect x="1385" y="700" width="110" height="140" fill="#221e1b"/><rect x="1375" y="690" width="130" height="12" fill="#3a332d"/>
+      <image href="img/ai-shades.webp" x="1388" y="644" width="104" height="46" preserveAspectRatio="xMidYMax meet"/>
+    </g>
+  </svg>
+  <div id="tags"></div>
+  </div>
+</div>
+<p class="hint" id="hint">Tap a stand to step closer</p>
+<nav id="chips" aria-label="Stands"></nav>
+
+<!-- one stand, after the zoom -->
+<section id="stand" aria-live="polite" aria-label="Stand">
+  <div class="wrap bar2"><button class="back" id="leave">&larr; Back to the boutique</button><h2 id="standT">Stand</h2></div>
+  <div class="wrap stage" id="stage">
+    <div class="shelf" id="shelf"></div>
+    <div class="info" id="info"></div>
+  </div>
+</section>
+
+<div class="layer" id="bag" role="dialog" aria-modal="true" aria-labelledby="bagT">
+  <div class="scrim" data-close></div>
+  <div class="panel"><div class="ph2"><h2 id="bagT">Your bag</h2><button class="x" data-close aria-label="Close bag">&times;</button></div><div class="lines" id="lines"></div><div class="foot" id="foot"></div></div>
+</div>
+
+<script>
+{
+/* ---------- data: UC Luxury's real stock; price null = not confirmed yet ---------- */
+const STANDS={
+ sneakers:{t:"Sneakers",fx:"ledge",r:[58,108,414,434],tag:[265,108]},
+ clothes:{t:"Clothes",fx:"rail",r:[505,150,410,420],tag:[710,150]},
+ caps:{t:"Caps & hats",fx:"ledge",r:[950,110,210,250],tag:[1055,110]},
+ bags:{t:"Bags",fx:"ledge",r:[1188,108,374,264],tag:[1375,108]},
+ perfume:{t:"Perfume",fx:"ledge",r:[1188,384,374,172],tag:[1375,384]},
+ watches:{t:"Watches",fx:"case",r:[545,602,370,250],tag:[730,602]},
+ jewellery:{t:"Jewellery",fx:"case",r:[955,602,340,250],tag:[1125,602]},
+ sunglasses:{t:"Sunglasses",fx:"case",r:[1330,590,220,262],tag:[1440,590]}
+};
+const ORDER=["sneakers","watches","clothes","jewellery","bags","perfume","caps","sunglasses"];
+const PIECES=[
+ {id:"s1",cat:"sneakers",g:"adistar",brand:"Adidas",n:"Adistar",v:"Olive",dot:"#6f6c5c",p:null,s:["40","41","42","43","44","45"],imgs:["ol-side","ol-front","ol-back","ol-side2","ol-top"],d:"Layered suede and mesh on a chunky cream sole."},
+ {id:"s2",cat:"sneakers",g:"runner",brand:"Adidas",n:"Runner",v:"Silver",dot:"#c4c8cc",p:null,s:["40","41","42","43","44","45"],imgs:["sv-side","sv-front","sv-back","sv-side2"],d:"Silver overlays, white sculpted sole, grey grip underneath."},
+ {id:"w1",cat:"watches",g:"poedagar",brand:"Poedagar",n:"9051 Chronograph",v:"Rose gold",dot:"#b97f62",p:null,s:["One size"],imgs:["pd-rose"],d:"Tonneau case, three sub-dials, brown strap."},
+ {id:"w2",cat:"watches",g:"poedagar",brand:"Poedagar",n:"9051 Chronograph",v:"Gold & green",dot:"#2f7a4a",p:null,s:["One size"],imgs:["pd-green"],d:"Gold case over a green dial, green strap."},
+ {id:"w3",cat:"watches",g:"curren",brand:"Curren",n:"Chronograph",v:"Sky blue",dot:"#5bb8e6",p:null,s:["One size"],imgs:["cr-sky"],d:"Black case, sky-blue ring and strap, date window."},
+ {id:"w4",cat:"watches",g:"curren",brand:"Curren",n:"Chronograph",v:"Blue & rose gold",dot:"#24418a",p:null,s:["One size"],imgs:["cr-blue"],d:"Deep blue case and strap with rose-gold accents."},
+ // AI-generated SAMPLES: shown so the stand is not empty; never priced, never addable. Replace with real stock photos.
+ {id:"x1",cat:"clothes",g:"x1",sample:true,brand:"Sample piece",n:"Linen Overshirt",v:"Cream",p:null,s:[],imgs:["ai-shirt"],d:"A relaxed cream linen overshirt — the kind of piece this rail will carry."},
+ {id:"x2",cat:"jewellery",g:"x2",sample:true,brand:"Sample piece",n:"Cuban Link Chain",v:"Gold",p:null,s:[],imgs:["ai-chain"],d:"A heavy gold-tone Cuban link chain — the style this case will hold."},
+ {id:"x3",cat:"bags",g:"x3",sample:true,brand:"Sample piece",n:"Top-Handle Bag",v:"Black",p:null,s:[],imgs:["ai-bag"],d:"A structured black top-handle bag with gold hardware — the look this shelf will stock."},
+ {id:"x4",cat:"perfume",g:"x4",sample:true,brand:"Sample piece",n:"Amber Fragrance",v:"Gold cap",p:null,s:[],imgs:["ai-perfume"],d:"An amber glass bottle with a heavy gold cap — the kind of scent this shelf will carry."},
+ {id:"x5",cat:"caps",g:"x5",sample:true,brand:"Sample piece",n:"Six-Panel Cap",v:"Black",p:null,s:[],imgs:["ai-cap"],d:"A plain black six-panel cap with a curved brim — the style this wall will hold."},
+ {id:"x6",cat:"sunglasses",g:"x6",sample:true,brand:"Sample piece",n:"Square Sunglasses",v:"Black",p:null,s:[],imgs:["ai-shades"],d:"Thick black square frames with dark lenses — the look this stand will stock."}
+];
+const $=id=>document.getElementById(id);
+const src=k=>`img/${k}.webp`;
+const ngn=n=>n==null?"Price on request":"₦"+n.toLocaleString("en-NG");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const byId=id=>PIECES.find(p=>p.id===id);
+const inCat=c=>PIECES.filter(p=>p.cat===c);
+PIECES.forEach(p=>p.imgs.forEach(k=>{const i=new Image();i.src=src(k)}));
+let bag=[];try{bag=JSON.parse(localStorage.getItem("ucbag4")||"[]")}catch(e){bag=[]}
+bag=bag.filter(l=>byId(l.id));
+const save=()=>{try{localStorage.setItem("ucbag4",JSON.stringify(bag))}catch(e){}};
+
+/* ---------- entrance ---------- */
+$("enter").addEventListener("click",()=>{$("door").classList.add("in");setTimeout(()=>{$("door").hidden=true;fit(true)},RM?0:1500);
+ setTimeout(()=>{$("hint").style.opacity=0},6500)});
+
+/* ---------- floor camera: fit, pan, zoom ---------- */
+const view=$("view"),scene=$("scene");
+const cam={s:1,tx:0,ty:0,min:0,zoomed:null};
+function apply(){scene.style.transform=`translate(${cam.tx}px,${cam.ty}px) scale(${cam.s})`}
+function fit(first){const W=view.clientWidth,H=view.clientHeight-64; // leave room for the chip bar
+ const portrait=W/H<1.25;cam.s=portrait?H/900:Math.min(W/1600,H/900);
+ cam.ty=portrait?0:Math.max(0,(H-900*cam.s)/2);cam.min=Math.min(0,W-1600*cam.s);
+ cam.tx=portrait?cam.min/2:(W-1600*cam.s)/2;
+ if(first){scene.classList.add("nodelay");const s=cam.s;cam.s=s*1.12;apply();scene.offsetWidth;scene.classList.remove("nodelay");cam.s=s}
+ apply();$("hint").textContent=portrait?"Drag to look around · tap a stand":"Tap a stand to step closer"}
+function zoomTo(key){const [x,y,w,h]=STANDS[key].r,W=view.clientWidth,H=view.clientHeight;
+ const s=Math.min(W/w,H/h)*.82;cam.zoomed=key;scene.style.transform=`translate(${W/2-(x+w/2)*s}px,${H/2-(y+h/2)*s}px) scale(${s})`}
+let drag=null,moved=false;
+view.addEventListener("pointerdown",e=>{if(cam.zoomed)return;drag={x:e.clientX,tx:cam.tx};moved=false});
+addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>6){moved=true;view.classList.add("drag");scene.classList.add("nodelay")}
+ if(moved){cam.tx=Math.max(cam.min,Math.min(0,drag.tx+dx));if(cam.min===0)cam.tx=drag.tx;apply()}});
+addEventListener("pointerup",()=>{if(!drag)return;drag=null;setTimeout(()=>{moved=false},0);view.classList.remove("drag");setTimeout(()=>scene.classList.remove("nodelay"),30)});
+addEventListener("resize",()=>{if(!cam.zoomed&&$("door").hidden)fit()});
+
+/* stand labels on the floor + chip bar */
+const realN=k=>inCat(k).filter(p=>!p.sample).length,sampN=k=>inCat(k).filter(p=>p.sample).length;
+const tagTxt=k=>{const n=realN(k);return n?n+(n>1?" pieces":" piece"):sampN(k)?"preview":"soon"};
+$("tags").innerHTML=ORDER.map(k=>{const [x,y]=STANDS[k].tag;
+ return `<button class="tag${realN(k)?"":" soon"}" data-stand="${k}" style="left:${x}px;top:${y-8}px">${STANDS[k].t} <small>${tagTxt(k)}</small></button>`}).join("");
+$("chips").innerHTML=ORDER.map(k=>`<button data-stand="${k}">${STANDS[k].t} <b>${realN(k)||(sampN(k)?"preview":"soon")}</b></button>`).join("");
+
+/* ---------- a stand ---------- */
+let L=[],els=[];const st={cat:null,front:0,close:false,angle:0,size:null,sel:null};
+const cur=()=>st.close&&st.sel?byId(st.sel):L[st.front];
+function openStand(key){if(st.cat)return;st.cat=key;st.front=0;st.close=false;st.sel=null;st.angle=0;
+ $("where").textContent="The boutique · "+STANDS[key].t;$("hint").style.opacity=0;
+ zoomTo(key);setTimeout(()=>{build();$("stand").classList.add("open");$("stand").scrollTop=0;$("leave").focus({preventScroll:true})},RM?0:950)}
+function leaveStand(){if(!st.cat)return;$("stand").classList.remove("open");st.cat=null;cam.zoomed=null;$("where").textContent="The boutique";setTimeout(()=>{apply()},RM?0:250)}
+function fixture(fx){return fx==="rail"?'<div class="rail"></div>':fx==="case"?'<div class="case"></div>':'<div class="ledge"></div>'}
+function build(){const S=STANDS[st.cat];L=inCat(st.cat);$("standT").textContent=S.t;
+ const shelf=$("shelf"),stage=$("stage");
+ if(!L.length){stage.innerHTML=`<div class="empty"><div class="art fx-${S.fx}">${fixture(S.fx)}${S.fx==="rail"?railHangers():""}</div><h2>${esc(S.t)} <em>arriving soon</em></h2><p>This stand is being stocked. Get a WhatsApp message when the first pieces land.</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Hello UC Luxury, please tell me when "+S.t.toLowerCase()+" arrive.")}"><span>Get alerts on WhatsApp</span><span>&rarr;</span></a></div>`;return}
+ if(!$("shelf")){stage.innerHTML='<div class="shelf" id="shelf"></div><div class="info" id="info"></div>'}
+ const sh=$("shelf");sh.className="shelf fx-"+S.fx;
+ sh.innerHTML=`<div class="fx">${fixture(S.fx)}</div>`+L.map((p,i)=>`<div class="piece" data-idx="${i}" style="--i:${i}"><div class="in"><div class="bob"><div class="tilt"><img src="${src(p.imgs[0])}" alt="${esc(p.brand+" "+p.n+" in "+p.v)}"></div></div></div></div>`).join("")+
+ (L.length>1?`<div class="count"><button id="prev" aria-label="Previous piece">&larr;</button><span id="pos"></span><button id="next" aria-label="Next piece">&rarr;</button></div>`:"");
+ els=[...sh.querySelectorAll(".piece")];$("stage").classList.remove("close");render(false)}
+function railHangers(){return [1,2,3,4,5,6].map(i=>`<svg style="position:absolute;top:6%;left:${i*13}%;width:7%" viewBox="-26 -20 52 36" aria-hidden="true"><use href="#hanger"/></svg>`).join("")}
+function layout(){const n=L.length,narrow=innerWidth<600;
+ els.forEach((el,i)=>{const r=(i-st.front+n)%n;el.classList.toggle("front",r===0);el.style.zIndex=20-r;
+  if(st.close){el.style.opacity=r===0?1:0;el.style.pointerEvents=r===0?"":"none";if(r===0)el.style.transform=narrow?"translateX(10%) scale(1.12)":"translateX(14%) scale(1.1)";return}
+  el.style.pointerEvents=r>4?"none":"";
+  if(r===0){el.style.transform="none";el.style.opacity=1}
+  else{const x=(narrow?60:52)+(r-1)*(narrow?8:10);el.style.transform=`translateX(${x/(narrow?.72:.58)}%) scale(${narrow?.36:.4})`;el.style.opacity=r>4?0:1-(r-1)*.1}});
+ const pos=$("pos");if(pos)pos.textContent=String(st.front+1).padStart(2,"0")+" / "+String(n).padStart(2,"0")}
+function swapIn(el,html){if(RM){el.innerHTML=html;return}
+ el.animate([{opacity:1},{opacity:0,transform:"translateY(-10px)"}],{duration:160,easing:"ease-in"}).finished.then(()=>{el.innerHTML=html;
+  el.animate([{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],{duration:420,easing:"cubic-bezier(.2,.8,.2,1)"})})}
+function info(){const p=cur();
+ if(p.sample){const alert=`https://wa.me/?text=${encodeURIComponent("Hello UC Luxury, please tell me when "+STANDS[st.cat].t.toLowerCase()+" arrive.")}`;
+  return `${st.close?`<button class="back" id="away">&larr; Back to the ${esc(STANDS[st.cat].t.toLowerCase())}</button>`:""}<p class="kicker"><span class="samp">Sample · AI-generated image</span></p><h1>${esc(p.n)} <em>in ${esc(p.v)}</em></h1><p class="price">Coming soon · not for sale yet</p><p class="desc">${esc(p.d)} Real pieces and prices appear here when UC Luxury stocks this stand.</p>${st.close?`<a class="btn" target="_blank" rel="noopener" href="${alert}"><span>Tell me when it lands</span><span>&rarr;</span></a>`:`<button class="link" id="closer">Take a closer look <span>&rarr;</span></button>`}`}
+ if(!st.close)return `<p class="kicker">${esc(p.brand)}</p><h1>${esc(p.n)} <em>in ${esc(p.v)}</em></h1><p class="price">${ngn(p.p)}</p><p class="desc">${esc(p.d)}</p><button class="link" id="closer">Take a closer look <span>&rarr;</span></button>`;
+ const sib=PIECES.filter(x=>x.g===p.g);
+ return `<button class="back" id="away">&larr; Back to the ${esc(STANDS[st.cat].t.toLowerCase())}</button><p class="kicker">${esc(p.brand)}</p><h1>${esc(p.n)} <em>in ${esc(p.v)}</em></h1><p class="price">${ngn(p.p)}</p>
+ <div class="tools">${p.imgs.length>1?`<button class="turn" id="turn">Turn it around <span>&#8635;</span></button><span class="kicker" id="ang" style="margin:0">View ${st.angle+1} of ${p.imgs.length}</span>`:`<span class="kicker" style="margin:0">Move your finger or mouse over it to tilt</span>`}</div>
+ ${sib.length>1?`<div class="lbl">Colour: ${esc(p.v)}</div><div class="sw">${sib.map(x=>`<button data-sib="${x.id}" style="background:${x.dot}" aria-label="${esc(x.v)}" aria-pressed="${x.id===p.id}"></button>`).join("")}</div>`:""}
+ <div class="lbl">${p.s.length>1?"Size (EU)":"Size"}</div><div class="chipset">${p.s.map(s=>`<button class="chip" data-s="${esc(s)}" aria-pressed="${s===st.size}">${esc(s)}</button>`).join("")}</div>
+ <div style="margin-top:20px"><button class="btn" id="add" ${st.size?"":"disabled"}><span>Add to bag</span><span>${p.p==null?"On request":ngn(p.p)}</span></button></div><div class="note" id="note">${st.size?"":"Choose a size"}</div>`}
+function render(anim=true){layout();anim?swapIn($("info"),info()):($("info").innerHTML=info())}
+function select(i){st.front=(i+L.length)%L.length;st.angle=0;render()}
+function setClose(on){const was=st.sel;st.close=on;st.angle=0;$("stage").classList.toggle("close",on);
+ if(on){st.sel=L[st.front].id;st.size=L[st.front].s.length===1?L[st.front].s[0]:null;render()}
+ else{st.sel=null;resetTilt();els[st.front].querySelector("img").src=src(L[st.front].imgs[0]);const j=L.findIndex(x=>x.id===was);j>=0&&j!==st.front?select(j):render()}}
+let turning=false;
+async function flipTo(img,next){if(RM){img.src=next;return}turning=true;
+ await img.animate([{transform:"perspective(1000px) rotateY(0)"},{transform:"perspective(1000px) rotateY(90deg)"}],{duration:260,easing:"cubic-bezier(.5,0,1,.6)"}).finished;
+ img.src=next;
+ await img.animate([{transform:"perspective(1000px) rotateY(-90deg)"},{transform:"perspective(1000px) rotateY(0)"}],{duration:420,easing:"cubic-bezier(0,.4,.3,1)"}).finished;turning=false}
+async function turn(){if(turning)return;const p=cur();if(p.imgs.length<2)return;st.angle=(st.angle+1)%p.imgs.length;
+ await flipTo(els[st.front].querySelector("img"),src(p.imgs[st.angle]));const a=$("ang");if(a)a.textContent=`View ${st.angle+1} of ${p.imgs.length}`}
+async function toSibling(id){if(turning||id===st.sel)return;const p=byId(id);st.sel=id;st.angle=0;st.size=p.s.length===1?p.s[0]:null;$("info").innerHTML=info();
+ await flipTo(els[st.front].querySelector("img"),src(p.imgs[0]))}
+/* hover tilt: the close-up piece leans toward your finger or mouse */
+function resetTilt(){const t=els[st.front]&&els[st.front].querySelector(".tilt");if(t){t.style.setProperty("--rx","0deg");t.style.setProperty("--ry","0deg")}}
+$("stand").addEventListener("pointermove",e=>{if(!st.close||RM)return;const sh=$("shelf");if(!sh)return;const r=sh.getBoundingClientRect();
+ const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;if(Math.abs(px)>.7||Math.abs(py)>.7)return;
+ const t=els[st.front].querySelector(".tilt");t.style.setProperty("--ry",(px*22).toFixed(1)+"deg");t.style.setProperty("--rx",(-py*14).toFixed(1)+"deg")});
+$("stand").addEventListener("pointerleave",resetTilt);
+
+/* ---------- bag + WhatsApp ---------- */
+function count(){$("count").textContent=bag.reduce((a,l)=>a+l.q,0)}
+function lines(){
+ if(!bag.length){$("lines").innerHTML='<p class="nobag">Your bag is empty.</p>';$("foot").innerHTML="";return}
+ $("lines").innerHTML=bag.map((l,k)=>{const p=byId(l.id);return `<div class="line"><img src="${src(p.imgs[0])}" alt=""><div><p>${esc(p.brand+" "+p.n)}</p><p class="m">${esc(p.v)} · ${esc(l.s)}</p><div class="qty"><button data-dq="${k}" aria-label="Fewer">−</button><span>${l.q}</span><button data-iq="${k}" aria-label="More">+</button></div></div><p style="white-space:nowrap">${p.p==null?"On request":ngn(p.p*l.q)}</p></div>`}).join("");
+ const known=bag.every(l=>byId(l.id).p!=null),tot=bag.reduce((a,l)=>a+(byId(l.id).p||0)*l.q,0);
+ $("foot").innerHTML=`<div class="tot"><span>Subtotal</span><span>${known?ngn(tot):"Confirmed on WhatsApp"}</span></div>
+ <form novalidate><input id="nm" placeholder="Full name" autocomplete="name"><input id="ph" placeholder="Phone number" inputmode="tel" autocomplete="tel"><textarea id="ad" rows="2" placeholder="Delivery address and city" autocomplete="street-address"></textarea>
+ <div class="err" id="err"></div><a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">Order on WhatsApp</a><button type="button" class="btn ps" id="ps">Pay with Paystack — goes live at launch</button></form>`}
+function waLink(){const nm=$("nm").value.trim(),ph=$("ph").value.trim(),ad=$("ad").value.trim();
+ if(!nm||!/^[0-9+ ]{10,15}$/.test(ph)||!ad){$("err").textContent="Add your name, a valid phone number and your address.";return null}
+ $("err").textContent="";
+ return "https://wa.me/?text="+encodeURIComponent(["Hello UC Luxury, I'd like to order:",...bag.map(l=>{const p=byId(l.id);return `- ${p.brand} ${p.n} (${p.v}, ${l.s}) x${l.q}${p.p==null?"":" = "+ngn(p.p*l.q)}`}),`Name: ${nm}`,`Phone: ${ph}`,`Address: ${ad}`].join("\n"))}
+
+/* ---------- one click handler ---------- */
+let last=null;const bagEl=$("bag");
+document.addEventListener("click",e=>{
+ if(e.target.hasAttribute&&e.target.hasAttribute("data-close")){bagEl.classList.remove("open");last&&last.focus();return}
+ const hot=e.target.closest("[data-stand]");
+ if(hot){if(moved){moved=false;return}openStand(hot.dataset.stand);return}
+ const pc=e.target.closest(".piece");
+ if(pc){const i=+pc.dataset.idx;if(i===st.front){st.close?turn():setClose(true)}else if(!st.close)select(i);return}
+ const t=e.target.closest("button,a");if(!t)return;const d=t.dataset;
+ if(t.id==="home"){e.preventDefault();if(st.cat)leaveStand()}
+ else if(t.id==="leave")leaveStand();
+ else if(t.id==="next")select(st.front+1);
+ else if(t.id==="prev")select(st.front-1);
+ else if(t.id==="closer")setClose(true);
+ else if(t.id==="away")setClose(false);
+ else if(t.id==="turn")turn();
+ else if(d.sib)toSibling(d.sib);
+ else if(d.s){st.size=d.s;$("info").innerHTML=info()}
+ else if(t.id==="add"){const p=cur();if(p.sample)return;const ex=bag.find(l=>l.id===p.id&&l.s===st.size);ex?ex.q++:bag.push({id:p.id,s:st.size,q:1});save();count();$("note").textContent="Added to your bag."}
+ else if(t.id==="openBag"){last=t;lines();bagEl.classList.add("open");bagEl.querySelector(".x").focus()}
+ else if(d.iq){bag[+d.iq].q++;save();count();lines()}
+ else if(d.dq){const k=+d.dq;bag[k].q--;if(bag[k].q<1)bag.splice(k,1);save();count();lines()}
+ else if(t.id==="wa"){const u=waLink();if(!u){e.preventDefault();return}t.href=u}
+ else if(t.id==="ps"){$("err").textContent="Online payment switches on once UC Luxury's Paystack account is connected."}
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){if(bagEl.classList.contains("open")){bagEl.classList.remove("open");last&&last.focus()}else if(st.close)setClose(false);else if(st.cat)leaveStand()}
+ if(!st.cat||bagEl.classList.contains("open")||/INPUT|TEXTAREA/.test(document.activeElement.tagName)||!L.length)return;
+ if(e.key==="ArrowRight")st.close?turn():select(st.front+1);else if(e.key==="ArrowLeft"&&!st.close)select(st.front-1)});
+let sx=null;$("stand").addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
+$("stand").addEventListener("touchend",e=>{if(sx==null||!L.length||!st.cat)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)<50)return;st.close?turn():select(st.front+(dx<0?1:-1))},{passive:true});
+count();
+}
+</script>
+</body>
+</html>
