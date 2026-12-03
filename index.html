@@ -248,8 +248,8 @@ const tagTxt=k=>{const n=realN(k);return n?n+(n>1?" pieces":" piece"):sampN(k)?"
 $("chips").innerHTML=ORDER.map(k=>`<button data-stand="${k}">${STANDS[k].t} <b>${realN(k)||(sampN(k)?"preview":"soon")}</b></button>`).join("");
 /* ---------- the shop floor: a photo you step into, zoom into a stand ---------- */
 const SHOTS={
- wide:{n:"wide",src:"img/interior-wide.webp",W:1936,H:1264,r:{sneakers:[50,250,470,935],clothes:[440,510,670,780],caps:[805,525,1115,645],bags:[1425,160,1845,610],perfume:[1440,650,1850,850],watches:[365,765,780,960],jewellery:[1150,775,1470,935],sunglasses:[1495,910,1815,1090]}},
- tall:{n:"tall",src:"img/interior-tall.webp",W:1168,H:2096,r:{sneakers:[0,740,150,1420],clothes:[130,960,335,1255],caps:[395,980,775,1100],bags:[995,600,1168,1000],perfume:[1005,1240,1168,1460],watches:[45,1290,420,1560],jewellery:[745,1385,1030,1525],sunglasses:[1045,1490,1168,1610]}}
+ wide:{n:"wide",src:"img/floor-wide-2.webp",W:1936,H:1264,r:{sneakers:[50,250,470,935],clothes:[440,510,670,780],caps:[805,525,1115,645],bags:[1425,160,1845,610],perfume:[1440,650,1850,850],watches:[365,765,780,960],jewellery:[1150,775,1470,935],sunglasses:[1495,910,1815,1090]}},
+ tall:{n:"tall",src:"img/floor-tall-2.webp",W:1168,H:2096,r:{sneakers:[0,740,150,1420],clothes:[130,960,335,1255],caps:[395,980,775,1100],bags:[995,600,1168,1000],perfume:[1005,1240,1168,1460],watches:[45,1290,420,1560],jewellery:[745,1385,1030,1525],sunglasses:[1045,1490,1168,1610]}}
 };
 const fbox=$("fbox"),fimg=$("fimg");let shot=null,base={s:1,tx:0,ty:0};
 function pickShot(){const n=innerWidth/innerHeight<1?"tall":"wide";if(shot&&shot.n===n)return false;shot={n,...SHOTS[n]};fimg.src=shot.src;buildHots();return true}
