@@ -66,10 +66,12 @@ body.inside header{opacity:1;pointer-events:auto}
 #hots .tag{opacity:0;pointer-events:none;transition:opacity .4s,transform .25s;z-index:2}
 @media(max-width:600px){#hots .tag{font-size:12px;padding:5px 10px}#hots .tag span,#hots .tag small{display:none}}
 body.inside:not(.zoomed) #hots .tag{opacity:1;pointer-events:auto}
-.tag{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:99px;background:var(--ink);color:var(--paper);font-size:15px;white-space:nowrap;box-shadow:0 8px 18px rgb(22 20 18/.22)}
-.tag:hover{transform:translate(-50%,-100%) scale(1.06)}
-.tag small{color:var(--gold2);font-size:13px}
-.tag.soon{background:#fbf8f3;color:var(--ink);border:1px solid var(--line)}.tag.soon small{color:var(--mute)}
+.tag{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:99px;font-size:15px;white-space:nowrap;
+ color:#fff;background:rgb(255 255 255/.16);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
+ border:1px solid rgb(255 255 255/.38);box-shadow:inset 0 1px 0 rgb(255 255 255/.45),0 8px 22px rgb(22 20 18/.28);text-shadow:0 1px 2px rgb(0 0 0/.35)}
+.tag:hover{transform:translate(-50%,-100%) scale(1.06);background:rgb(255 255 255/.26)}
+.tag small{color:#f3dca2;font-size:13px}
+.tag.soon{color:#fff}.tag.soon small{color:rgb(255 255 255/.75)}
 #chips{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:8px;overflow-x:auto;padding:12px max(4vw,14px) calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgb(239 235 228/.92) 45%);scrollbar-width:none;opacity:0;pointer-events:none;transition:opacity .8s}
 body.inside #chips{opacity:1;pointer-events:auto}
 #chips::-webkit-scrollbar{display:none}
@@ -246,8 +248,8 @@ const tagTxt=k=>{const n=realN(k);return n?n+(n>1?" pieces":" piece"):sampN(k)?"
 $("chips").innerHTML=ORDER.map(k=>`<button data-stand="${k}">${STANDS[k].t} <b>${realN(k)||(sampN(k)?"preview":"soon")}</b></button>`).join("");
 /* ---------- the shop floor: a photo you step into, zoom into a stand ---------- */
 const SHOTS={
- wide:{src:"img/interior-wide.webp",W:1920,H:1280,r:{sneakers:[40,290,480,930],clothes:[440,505,690,800],caps:[820,540,1100,720],bags:[1420,130,1840,560],perfume:[1440,600,1840,880],watches:[360,770,780,1230],jewellery:[1140,780,1480,1170],sunglasses:[1490,930,1830,1110]}},
- tall:{src:"img/interior-tall.webp",W:1152,H:2048,r:{sneakers:[0,820,150,1420],clothes:[100,965,310,1290],caps:[450,990,700,1150],bags:[960,600,1152,1010],perfume:[980,1085,1152,1400],watches:[40,1290,410,1850],jewellery:[730,1300,1030,1790],sunglasses:[1030,1480,1152,1700]}}
+ wide:{n:"wide",src:"img/interior-wide.webp",W:1936,H:1264,r:{sneakers:[50,250,470,935],clothes:[440,510,670,780],caps:[805,525,1115,645],bags:[1425,160,1845,610],perfume:[1440,650,1850,850],watches:[365,765,780,960],jewellery:[1150,775,1470,935],sunglasses:[1495,910,1815,1090]}},
+ tall:{n:"tall",src:"img/interior-tall.webp",W:1168,H:2096,r:{sneakers:[0,740,150,1420],clothes:[130,960,335,1255],caps:[395,980,775,1100],bags:[995,600,1168,1000],perfume:[1005,1240,1168,1460],watches:[45,1290,420,1560],jewellery:[745,1385,1030,1525],sunglasses:[1045,1490,1168,1610]}}
 };
 const fbox=$("fbox"),fimg=$("fimg");let shot=null,base={s:1,tx:0,ty:0};
 function pickShot(){const n=innerWidth/innerHeight<1?"tall":"wide";if(shot&&shot.n===n)return false;shot={n,...SHOTS[n]};fimg.src=shot.src;buildHots();return true}
@@ -256,7 +258,7 @@ function fit(){pickShot();const vw=innerWidth,vh=innerHeight,ar=shot.W/shot.H;le
  else{bw=Math.max(vw,vh*ar);bh=bw/ar;tx=(vw-bw)/2;ty=(vh-bh)/2}
  fbox.style.width=bw+"px";fbox.style.height=bh+"px";base={s:1,tx,ty};if(!st.cat)setT(base);requestAnimationFrame(clampTags)}
 /* keep every stand label fully on screen */
-function clampTags(){if(st.cat)return;document.querySelectorAll("#hots .tag").forEach(t=>{t.style.marginLeft="0px";const r=t.getBoundingClientRect(),pad=8;
+function clampTags(){if(st.cat)return;document.querySelectorAll("#hots .tag").forEach(t=>{t.style.marginLeft="0px";t.style.marginTop="0px";const r=t.getBoundingClientRect(),pad=8;if(r.top<72)t.style.marginTop=(72-r.top)+"px";
  let d=0;if(r.left<pad)d=pad-r.left;else if(r.right>innerWidth-pad)d=innerWidth-pad-r.right;t.style.marginLeft=d+"px"})}
 function setT(t){fbox.style.transform=`translate(${t.tx}px,${t.ty}px) scale(${t.s})`}
 function zoomTo(key){const [x0,y0,x1,y1]=shot.r[key],k=fbox.offsetWidth/shot.W,vw=innerWidth,vh=innerHeight,hdr=64;
