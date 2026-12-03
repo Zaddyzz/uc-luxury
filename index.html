@@ -32,6 +32,7 @@ header{position:fixed;inset:0 0 auto;height:var(--hdr);z-index:40;display:flex;a
 /* ---------- 3D canvas + entrance ---------- */
 #floor{position:fixed;inset:0;overflow:hidden;background:#1b1712}
 .fbox{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform 1.25s cubic-bezier(.65,0,.25,1)}
+#fgl{position:absolute;inset:0;width:100%;height:100%;display:none}.depth #fgl{display:block}.depth #fimg{visibility:hidden}
 .fbox.nodelay{transition:none}
 .fbox>img{display:block;width:100%;height:100%}
 #hots{position:absolute;inset:0}
@@ -168,7 +169,7 @@ input,textarea{font:16px Jost,sans-serif;color:var(--ink);background:#fbfaf7;bor
 </header>
 
 <div id="floor" aria-label="Inside the UC Luxury boutique. Choose a stand.">
-  <div class="fbox" id="fbox"><img id="fimg" alt="Inside the UC Luxury boutique: sneaker wall, clothing rail, cap hooks, bag shelves, perfume shelves, glass counters and a marble stand"><div id="hots"></div></div>
+  <div class="fbox" id="fbox"><canvas id="fgl" aria-hidden="true"></canvas><img id="fimg" alt="Inside the UC Luxury boutique: sneaker wall, clothing rail, cap hooks, bag shelves, perfume shelves, glass counters and a marble stand"><div id="hots"></div></div>
 </div>
 <section id="door" aria-label="UC Luxury storefront">
   <div class="photo wide" role="img" aria-label="The UC Luxury storefront at dusk, lit windows showing sneakers, clothes and watches">
@@ -247,12 +248,42 @@ const realN=k=>inCat(k).filter(p=>!p.sample).length,sampN=k=>inCat(k).filter(p=>
 const tagTxt=k=>{const n=realN(k);return n?n+(n>1?" pieces":" piece"):sampN(k)?"preview":"soon"};
 $("chips").innerHTML=ORDER.map(k=>`<button data-stand="${k}">${STANDS[k].t} <b>${realN(k)||(sampN(k)?"preview":"soon")}</b></button>`).join("");
 /* ---------- the shop floor: a photo you step into, zoom into a stand ---------- */
+/* ---------- 3D depth: the photo moves with drag, mouse and phone tilt ---------- */
+const D={};
+(function(){const cv=document.getElementById("fgl"),gl=cv.getContext("webgl",{antialias:false,premultipliedAlpha:false});if(!gl||RM)return;
+ const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o};
+ const pr=gl.createProgram();
+ gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}"));
+ gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec2 v;uniform sampler2D I,Z;uniform vec2 m;
+  void main(){vec2 p=(v-.5)/1.045+.5;float d=texture2D(Z,p).r;vec2 o=m*(d-.12)*.028;d=texture2D(Z,p+o).r;o=m*(d-.12)*.028;gl_FragColor=texture2D(I,p+o);}`));
+ gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return;gl.useProgram(pr);
+ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ const al=gl.getAttribLocation(pr,"a");gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+ gl.uniform1i(gl.getUniformLocation(pr,"I"),0);gl.uniform1i(gl.getUniformLocation(pr,"Z"),1);const um=gl.getUniformLocation(pr,"m");
+ const tex=(u,unit)=>new Promise(r=>{const im=new Image();im.onload=()=>{gl.activeTexture(gl.TEXTURE0+unit);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);r()};im.onerror=()=>r(false);im.src=u});
+ let ready=false,tgt=[0,0],cur=[0,0],drag=null,last=performance.now(),t0=performance.now();
+ D.load=async()=>{ready=false;document.body.classList.remove("depth");cv.width=shot.W;cv.height=shot.H;gl.viewport(0,0,shot.W,shot.H);
+  const ok=await Promise.all([tex(shot.src,0),tex(shot.src.replace("floor-","depth-"),1)]);if(ok.includes(false))return;ready=true;document.body.classList.add("depth")};
+ const fl=document.getElementById("floor"),cl=v=>Math.max(-1,Math.min(1,v));
+ const bump=()=>last=performance.now();
+ fl.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"){tgt=[cl(e.clientX/innerWidth*2-1),cl(e.clientY/innerHeight*2-1)];bump()}
+  else if(drag){tgt=[cl(drag[2]+(e.clientX-drag[0])/innerWidth*3),cl(drag[3]+(e.clientY-drag[1])/innerHeight*3)];bump()}});
+ fl.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")drag=[e.clientX,e.clientY,tgt[0],tgt[1]]});
+ addEventListener("pointerup",()=>drag=null);addEventListener("pointercancel",()=>drag=null);
+ addEventListener("deviceorientation",e=>{if(e.gamma==null)return;tgt=[cl(e.gamma/25),cl((e.beta-45)/25)];bump()});
+ (function loop(now){requestAnimationFrame(loop);if(!ready||!document.body.classList.contains("inside"))return;
+  if(now-last>2500){const k=(now-t0)/1000;tgt=[Math.sin(k*.45)*.55,Math.sin(k*.31)*.25]}
+  cur[0]+=(tgt[0]-cur[0])*.06;cur[1]+=(tgt[1]-cur[1])*.06;gl.uniform2f(um,-cur[0],-cur[1]);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)})();
+})();
 const SHOTS={
  wide:{n:"wide",src:"img/floor-wide-2.webp",W:1936,H:1264,r:{sneakers:[50,250,470,935],clothes:[440,510,670,780],caps:[805,525,1115,645],bags:[1425,160,1845,610],perfume:[1440,650,1850,850],watches:[365,765,780,960],jewellery:[1150,775,1470,935],sunglasses:[1495,910,1815,1090]}},
  tall:{n:"tall",src:"img/floor-tall-2.webp",W:1168,H:2096,r:{sneakers:[0,740,150,1420],clothes:[130,960,335,1255],caps:[395,980,775,1100],bags:[995,600,1168,1000],perfume:[1005,1240,1168,1460],watches:[45,1290,420,1560],jewellery:[745,1385,1030,1525],sunglasses:[1045,1490,1168,1610]}}
 };
 const fbox=$("fbox"),fimg=$("fimg");let shot=null,base={s:1,tx:0,ty:0};
-function pickShot(){const n=innerWidth/innerHeight<1?"tall":"wide";if(shot&&shot.n===n)return false;shot={n,...SHOTS[n]};fimg.src=shot.src;buildHots();return true}
+function pickShot(){const n=innerWidth/innerHeight<1?"tall":"wide";if(shot&&shot.n===n)return false;shot={n,...SHOTS[n]};fimg.src=shot.src;buildHots();D.load&&D.load();return true}
 function fit(){pickShot();const vw=innerWidth,vh=innerHeight,ar=shot.W/shot.H;let bw,bh,tx,ty;
  if(shot.n==="tall"){bw=vw;bh=bw/ar;tx=0;const avail=vh-64-72;ty=64+Math.max(0,(avail-bh)/2);if(bh>vh-64)ty=Math.min(64,vh-bh)}
  else{bw=Math.max(vw,vh*ar);bh=bw/ar;tx=(vw-bw)/2;ty=(vh-bh)/2}
@@ -277,7 +308,7 @@ $("enter").addEventListener("click",()=>{
  fbox.classList.add("nodelay");fit();setT({s:1.12,tx:base.tx-innerWidth*.06,ty:base.ty-innerHeight*.06});fbox.offsetWidth;fbox.classList.remove("nodelay");
  setTimeout(()=>{$("door").classList.add("in");setT(base)},RM?0:1500);
  setTimeout(()=>{document.body.classList.add("inside");$("door").hidden=true;clampTags();setTimeout(()=>$("hint").classList.add("gone"),6000)},RM?0:2200)});
-$("hint").textContent=innerWidth<700?"Tap a stand to step closer":"Click a stand to step closer";
+$("hint").textContent=innerWidth<700?"Drag to look around · tap a stand":"Move your mouse to look around · click a stand";
 
 /* ---------- a stand ---------- */
 let L=[],els=[];const st={cat:null,front:0,close:false,angle:0,size:null,sel:null};
