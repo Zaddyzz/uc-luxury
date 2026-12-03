@@ -30,7 +30,15 @@ header{position:fixed;inset:0 0 auto;height:var(--hdr);z-index:40;display:flex;a
 .bagbtn b{background:var(--ink);color:var(--paper);border-radius:99px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px;font-weight:500}
 
 /* ---------- 3D canvas + entrance ---------- */
-#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;background:#d9cfc1}
+#floor{position:fixed;inset:0;overflow:hidden;background:#1b1712}
+.fbox{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform 1.25s cubic-bezier(.65,0,.25,1)}
+.fbox.nodelay{transition:none}
+.fbox>img{display:block;width:100%;height:100%}
+#hots{position:absolute;inset:0}
+.hot{position:absolute;border-radius:6px;cursor:pointer;background:transparent;border:0;outline:0}
+@media(hover:hover){body:not(.zoomed) .hot:hover{background:rgb(255 240 200/.10);box-shadow:inset 0 0 0 2px rgb(233 207 143/.7)}}
+body.zoomed .hot{pointer-events:none}
+.hot:focus-visible{box-shadow:inset 0 0 0 2px var(--gold2)}
 header{opacity:0;pointer-events:none;transition:opacity .8s}
 body.inside header{opacity:1;pointer-events:auto}
 #door{position:fixed;left:0;right:0;bottom:0;top:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(28px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));pointer-events:none;transition:opacity .6s}
@@ -55,10 +63,9 @@ body.inside header{opacity:1;pointer-events:auto}
 .welcome em{color:var(--gold2)}
 .enter{pointer-events:auto;min-height:54px;padding:0 36px;border-radius:99px;background:#000;color:var(--gold2);font-weight:500;letter-spacing:.02em;box-shadow:0 10px 24px rgb(0 0 0/.3);white-space:nowrap}
 .nogl{pointer-events:auto;background:#fbf8f3;padding:12px 16px;border-radius:8px}
-#tags{position:fixed;inset:0;z-index:20;pointer-events:none}
-#tags .tag{pointer-events:auto;opacity:0;transition:opacity .4s,transform .25s}
-body.tags-on #tags .tag{opacity:1}
-body:not(.tags-on) #tags .tag{pointer-events:none}
+#hots .tag{opacity:0;pointer-events:none;transition:opacity .4s,transform .25s;z-index:2}
+@media(max-width:600px){#hots .tag{font-size:12px;padding:5px 10px}#hots .tag span,#hots .tag small{display:none}}
+body.inside:not(.zoomed) #hots .tag{opacity:1;pointer-events:auto}
 .tag{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:99px;background:var(--ink);color:var(--paper);font-size:15px;white-space:nowrap;box-shadow:0 8px 18px rgb(22 20 18/.22)}
 .tag:hover{transform:translate(-50%,-100%) scale(1.06)}
 .tag small{color:var(--gold2);font-size:13px}
@@ -158,8 +165,9 @@ input,textarea{font:16px Jost,sans-serif;color:var(--ink);background:#fbfaf7;bor
   <button class="bagbtn" id="openBag" aria-label="Open bag">Bag <b id="count">0</b></button>
 </header>
 
-<canvas id="gl" aria-label="3D view of the UC Luxury boutique"></canvas>
-<div id="tags" aria-label="Stands"></div>
+<div id="floor" aria-label="Inside the UC Luxury boutique. Choose a stand.">
+  <div class="fbox" id="fbox"><img id="fimg" alt="Inside the UC Luxury boutique: sneaker wall, clothing rail, cap hooks, bag shelves, perfume shelves, glass counters and a marble stand"><div id="hots"></div></div>
+</div>
 <section id="door" aria-label="UC Luxury storefront">
   <div class="photo wide" role="img" aria-label="The UC Luxury storefront at dusk, lit windows showing sneakers, clothes and watches">
     <img src="img/open-wide.webp" alt="">
@@ -171,7 +179,6 @@ input,textarea{font:16px Jost,sans-serif;color:var(--ink);background:#fbfaf7;bor
   </div>
   <p class="welcome">Welcome to <em>UC Luxury</em></p>
   <button class="enter" id="enter">Enter the boutique</button>
-  <p class="nogl" id="nogl" hidden>Your browser can't show the 3D boutique. <a href="boutique-2d.html">Open the simple version</a>.</p>
 </section>
 <p class="hint" id="hint">Tap a stand to step closer</p>
 <nav id="chips" aria-label="Stands"></nav>
@@ -232,24 +239,51 @@ bag=bag.filter(l=>byId(l.id));
 const save=()=>{try{localStorage.setItem("ucbag4",JSON.stringify(bag))}catch(e){}};
 
 /* ---------- entrance: the 3D scene walks you in ---------- */
-let moved=false;
-$("enter").addEventListener("click",()=>{if(!window.gl){$("nogl").hidden=false;return}
- $("door").classList.add("zoom");window.gl.enter(()=>{document.body.classList.add("inside");$("door").hidden=true;setTimeout(()=>$("hint").classList.add("gone"),6000)},()=>$("door").classList.add("in"))});
-$("hint").textContent=innerWidth<700?"Drag to look around · tap a stand":"Drag to look around · click a stand";
+
 /* stand labels on the floor + chip bar */
 const realN=k=>inCat(k).filter(p=>!p.sample).length,sampN=k=>inCat(k).filter(p=>p.sample).length;
 const tagTxt=k=>{const n=realN(k);return n?n+(n>1?" pieces":" piece"):sampN(k)?"preview":"soon"};
-$("tags").innerHTML=ORDER.map(k=>{const [x,y]=STANDS[k].tag;
- return `<button class="tag${realN(k)?"":" soon"}" data-stand="${k}" >${STANDS[k].t} <small>${tagTxt(k)}</small></button>`}).join("");
 $("chips").innerHTML=ORDER.map(k=>`<button data-stand="${k}">${STANDS[k].t} <b>${realN(k)||(sampN(k)?"preview":"soon")}</b></button>`).join("");
+/* ---------- the shop floor: a photo you step into, zoom into a stand ---------- */
+const SHOTS={
+ wide:{src:"img/interior-wide.webp",W:1920,H:1280,r:{sneakers:[40,290,480,930],clothes:[440,505,690,800],caps:[820,540,1100,720],bags:[1420,130,1840,560],perfume:[1440,600,1840,880],watches:[360,770,780,1230],jewellery:[1140,780,1480,1170],sunglasses:[1490,930,1830,1110]}},
+ tall:{src:"img/interior-tall.webp",W:1152,H:2048,r:{sneakers:[0,820,150,1420],clothes:[100,965,310,1290],caps:[450,990,700,1150],bags:[960,600,1152,1010],perfume:[980,1085,1152,1400],watches:[40,1290,410,1850],jewellery:[730,1300,1030,1790],sunglasses:[1030,1480,1152,1700]}}
+};
+const fbox=$("fbox"),fimg=$("fimg");let shot=null,base={s:1,tx:0,ty:0};
+function pickShot(){const n=innerWidth/innerHeight<1?"tall":"wide";if(shot&&shot.n===n)return false;shot={n,...SHOTS[n]};fimg.src=shot.src;buildHots();return true}
+function fit(){pickShot();const vw=innerWidth,vh=innerHeight,ar=shot.W/shot.H;let bw,bh,tx,ty;
+ if(shot.n==="tall"){bw=vw;bh=bw/ar;tx=0;const avail=vh-64-72;ty=64+Math.max(0,(avail-bh)/2);if(bh>vh-64)ty=Math.min(64,vh-bh)}
+ else{bw=Math.max(vw,vh*ar);bh=bw/ar;tx=(vw-bw)/2;ty=(vh-bh)/2}
+ fbox.style.width=bw+"px";fbox.style.height=bh+"px";base={s:1,tx,ty};if(!st.cat)setT(base);requestAnimationFrame(clampTags)}
+/* keep every stand label fully on screen */
+function clampTags(){if(st.cat)return;document.querySelectorAll("#hots .tag").forEach(t=>{t.style.marginLeft="0px";const r=t.getBoundingClientRect(),pad=8;
+ let d=0;if(r.left<pad)d=pad-r.left;else if(r.right>innerWidth-pad)d=innerWidth-pad-r.right;t.style.marginLeft=d+"px"})}
+function setT(t){fbox.style.transform=`translate(${t.tx}px,${t.ty}px) scale(${t.s})`}
+function zoomTo(key){const [x0,y0,x1,y1]=shot.r[key],k=fbox.offsetWidth/shot.W,vw=innerWidth,vh=innerHeight,hdr=64;
+ const rw=(x1-x0)*k,rh=(y1-y0)*k,s=Math.min(vw/rw,(vh-hdr)/rh)*.9,cx=(x0+x1)/2*k,cy=(y0+y1)/2*k;
+ let tx=vw/2-cx*s,ty=hdr+(vh-hdr)/2-cy*s;const W=fbox.offsetWidth*s,H=fbox.offsetHeight*s;
+ tx=W<=vw?(vw-W)/2:Math.min(0,Math.max(vw-W,tx));ty=H<=vh-hdr?hdr+(vh-hdr-H)/2:Math.min(hdr,Math.max(vh-H,ty));
+ setT({s,tx,ty});document.body.classList.add("zoomed")}
+function zoomOut(){setT(base);document.body.classList.remove("zoomed")}
+function buildHots(){const pct=(v,t)=>(v/t*100).toFixed(3)+"%";
+ $("hots").innerHTML=ORDER.map(k=>{const [x0,y0,x1,y1]=shot.r[k];return `<button class="hot" data-stand="${k}" aria-label="${STANDS[k].t}" style="left:${pct(x0,shot.W)};top:${pct(y0,shot.H)};width:${pct(x1-x0,shot.W)};height:${pct(y1-y0,shot.H)}"></button>`}).join("")+
+ ORDER.map(k=>{const [x0,y0,x1]=shot.r[k];return `<button class="tag${realN(k)?"":" soon"}" data-stand="${k}" style="left:${pct((x0+x1)/2,shot.W)};top:${pct(y0,shot.H)}">${STANDS[k].t} <small>${tagTxt(k)}</small></button>`}).join("")}
+addEventListener("resize",()=>{fbox.classList.add("nodelay");fit();if(st.cat)zoomTo(st.cat);requestAnimationFrame(()=>fbox.classList.remove("nodelay"))});
+let moved=false;
+$("enter").addEventListener("click",()=>{
+ $("door").classList.add("zoom");
+ fbox.classList.add("nodelay");fit();setT({s:1.12,tx:base.tx-innerWidth*.06,ty:base.ty-innerHeight*.06});fbox.offsetWidth;fbox.classList.remove("nodelay");
+ setTimeout(()=>{$("door").classList.add("in");setT(base)},RM?0:1500);
+ setTimeout(()=>{document.body.classList.add("inside");$("door").hidden=true;clampTags();setTimeout(()=>$("hint").classList.add("gone"),6000)},RM?0:2200)});
+$("hint").textContent=innerWidth<700?"Tap a stand to step closer":"Click a stand to step closer";
 
 /* ---------- a stand ---------- */
 let L=[],els=[];const st={cat:null,front:0,close:false,angle:0,size:null,sel:null};
 const cur=()=>st.close&&st.sel?byId(st.sel):L[st.front];
 function openStand(key){if(st.cat)return;st.cat=key;st.front=0;st.close=false;st.sel=null;st.angle=0;
  $("where").textContent="The boutique · "+STANDS[key].t;$("hint").classList.add("gone");
- window.gl&&window.gl.fly(key);setTimeout(()=>{build();$("stand").classList.add("open");$("stand").scrollTop=0;$("leave").focus({preventScroll:true})},RM?0:1250)}
-function leaveStand(){if(!st.cat)return;$("stand").classList.remove("open");st.cat=null;$("where").textContent="The boutique";window.gl&&window.gl.home()}
+ zoomTo(key);setTimeout(()=>{build();$("stand").classList.add("open");$("stand").scrollTop=0;$("leave").focus({preventScroll:true})},RM?0:1250)}
+function leaveStand(){if(!st.cat)return;$("stand").classList.remove("open");st.cat=null;$("where").textContent="The boutique";zoomOut()}
 function fixture(fx){return fx==="rail"?'<div class="rail"></div>':fx==="case"?'<div class="case"></div>':'<div class="ledge"></div>'}
 function build(){const S=STANDS[st.cat];L=inCat(st.cat);$("standT").textContent=S.t;
  const shelf=$("shelf"),stage=$("stage");
@@ -346,11 +380,11 @@ document.addEventListener("keydown",e=>{
  if(e.key==="ArrowRight")st.close?turn():select(st.front+1);else if(e.key==="ArrowLeft"&&!st.close)select(st.front-1)});
 let sx=null;$("stand").addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
 $("stand").addEventListener("touchend",e=>{if(sx==null||!L.length||!st.cat)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)<50)return;st.close?turn():select(st.front+(dx<0?1:-1))},{passive:true});
+fit();
 window.UC={openStand};
 count();
 }
 </script>
-<script type="module" src="scene3d.js"></script>
-<script>setTimeout(()=>{if(!document.body.classList.contains("gl-ready")){document.getElementById("nogl").hidden=false}},4000)</script>
+
 </body>
 </html>
