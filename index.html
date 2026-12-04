@@ -90,6 +90,7 @@ body.inside:not(.zoomed) .hots .tag{opacity:1;pointer-events:auto}
  color:#fff;background:rgb(255 255 255/.16);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
  border:1px solid rgb(255 255 255/.38);box-shadow:inset 0 1px 0 rgb(255 255 255/.45),0 8px 22px rgb(22 20 18/.28);text-shadow:0 1px 2px rgb(0 0 0/.35)}
 .tag:hover{transform:translate(-50%,-100%) scale(1.06);background:rgb(255 255 255/.26)}
+.tag.below{transform:translate(-50%,10px)}.tag.below:hover{transform:translate(-50%,10px) scale(1.06)}
 .tag small{color:#f3dca2;font-size:13px}
 .tag.soon{color:#fff}.tag.soon small{color:rgb(255 255 255/.75)}
 #chips{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:8px;overflow-x:auto;padding:12px max(4vw,14px) calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgb(239 235 228/.92) 45%);scrollbar-width:none;opacity:0;pointer-events:none;transition:opacity .8s}
@@ -324,7 +325,7 @@ $("chips").innerHTML=ORDER.map(k=>`<button data-stand="${k}">${STANDS[k].t} <b>$
 /* ---------- the shop floor: a photo you step into, zoom into a stand ---------- */
 /* ---------- the shop floor: three views, swipe or tap the arrows to turn ---------- */
 const VIEWS=[
- {name:"The boutique",src:"img/pano-1.webp",W:2352,H:1008,r:{sneakers:[0,30,580,990],clothes:[565,400,900,700],caps:[1015,440,1550,520],watches:[775,640,1200,870],jewellery:[1240,640,1750,775],bags:[1740,30,2352,490],perfume:[1745,520,2352,750],sunglasses:[1900,750,2352,925]}}
+ {name:"The boutique",src:"img/pano-2.webp",W:2352,H:1008,r:{sneakers:[0,30,580,990],clothes:[565,400,900,700],caps:[1015,440,1550,520],watches:[775,640,1200,870],jewellery:[1240,640,1750,775],bags:[1740,30,2352,490],perfume:[1745,520,2352,750],sunglasses:[1900,750,2352,925]}}
 ];
 const vEls=[...document.querySelectorAll("#floor .view")];
 let vi=0,stop=-1,base={s:1,tx:0,ty:0},geo={bw:0,bh:0,stops:[0]};
@@ -332,7 +333,7 @@ const fboxOf=i=>vEls[i].querySelector(".fbox"),fbox0=()=>fboxOf(vi);
 const viewOf=k=>VIEWS.findIndex(v=>v.r[k]);
 vEls.forEach((el,i)=>{const V=VIEWS[i];el.querySelector("img").src=V.src;const pct=(v,t)=>(v/t*100).toFixed(3)+"%";
  el.querySelector(".hots").innerHTML=Object.entries(V.r).map(([k,[x0,y0,x1,y1]])=>`<button class="hot" data-stand="${k}" aria-label="${STANDS[k].t}" style="left:${pct(x0,V.W)};top:${pct(y0,V.H)};width:${pct(x1-x0,V.W)};height:${pct(y1-y0,V.H)}"></button>`).join("")+
- Object.entries(V.r).map(([k,[x0,y0,x1]])=>`<button class="tag${realN(k)?"":" soon"}" data-stand="${k}" style="left:${pct((x0+x1)/2,V.W)};top:${pct(y0,V.H)}">${STANDS[k].t} <small>${tagTxt(k)}</small></button>`).join("")});
+ Object.entries(V.r).map(([k,[x0,y0,x1,y1]])=>`<button class="tag${realN(k)?"":" soon"}${k==="caps"?" below":""}" data-stand="${k}" style="left:${pct((x0+x1)/2,V.W)};top:${pct(k==="caps"?y1:y0,V.H)}">${STANDS[k].t} <small>${tagTxt(k)}</small></button>`).join("")});
 function setT(t,box=fbox0()){box.style.transform=`translate(${t.tx}px,${t.ty}px) scale(${t.s})`}
 function fit(){const V0=VIEWS[vi],vw=innerWidth,vh=innerHeight,ar=V0.W/V0.H,bh=vh,bw=Math.max(vw,bh*ar),h=bw/ar;
  const over=bw-vw,k=bw/V0.W;
