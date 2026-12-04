@@ -93,6 +93,44 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none;bo
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;z-index:30;padding:12px 18px;border-radius:8px;background:var(--ink);color:var(--paper);font-size:14px;transition:opacity .25s,transform .25s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%)}
 @media(min-width:700px){h1{font-size:48px}.item{grid-template-columns:84px 1fr auto}.item img{width:84px;height:84px}}
+
+/* the boutique's lit walnut wall behind everything; cards, fields and buttons stay cream for easy reading */
+body{background:#3a2416}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(42% 34% at 30% 52%,rgb(255 186 96/.30),transparent 72%),
+  radial-gradient(14% 55% at 10% -6%,rgb(255 208 135/.42),transparent 72%),
+  radial-gradient(14% 55% at 36% -6%,rgb(255 208 135/.42),transparent 72%),
+  radial-gradient(14% 55% at 62% -6%,rgb(255 208 135/.36),transparent 72%),
+  radial-gradient(14% 55% at 88% -6%,rgb(255 208 135/.32),transparent 72%),
+  linear-gradient(180deg,rgb(0 0 0/0) 55%,rgb(10 6 3/.55)),
+  repeating-linear-gradient(90deg,#5e3b24 0 20px,#4d301d 20px 25px,#26170d 25px 29px,#3d2616 29px 31px),
+  #3a2416}
+main h1{color:#f7eddd;text-shadow:0 1px 10px rgb(0 0 0/.45)}
+main h1 em{color:#e7c27a}
+.lede,#accWho{color:#e6d6bb;text-shadow:0 1px 8px rgb(0 0 0/.45)}
+main>p .ghost,main .actions .ghost{color:#f7eddd}
+#vLogin .ghost,#vForgot .ghost{color:#f7eddd;text-shadow:0 1px 6px rgb(0 0 0/.5)}
+.empty{color:#efe2c9;border-color:rgb(255 230 180/.35);background:rgb(0 0 0/.18)}
+.btn.line{color:#f7eddd;box-shadow:inset 0 0 0 1px rgb(247 237 221/.7)}
+.btn.danger{color:#ffb4a6;box-shadow:inset 0 0 0 1px #ffb4a6}
+.fab{background:#e7c27a;color:#161412}
+.sheet{background:#3a2416}
+.sheet::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(42% 34% at 30% 52%,rgb(255 186 96/.30),transparent 72%),
+  radial-gradient(14% 55% at 10% -6%,rgb(255 208 135/.42),transparent 72%),
+  radial-gradient(14% 55% at 36% -6%,rgb(255 208 135/.42),transparent 72%),
+  radial-gradient(14% 55% at 62% -6%,rgb(255 208 135/.36),transparent 72%),
+  radial-gradient(14% 55% at 88% -6%,rgb(255 208 135/.32),transparent 72%),
+  linear-gradient(180deg,rgb(0 0 0/0) 55%,rgb(10 6 3/.55)),
+  repeating-linear-gradient(90deg,#5e3b24 0 20px,#4d301d 20px 25px,#26170d 25px 29px,#3d2616 29px 31px),
+  #3a2416}
+.sheet{isolation:isolate}
+.sheet .bar{background:var(--paper)}
+#fItem>label,#fItem .row label{color:#f7eddd;text-shadow:0 1px 6px rgb(0 0 0/.45)}
+#fItem label small{color:#dcc8a8}
+.tip{color:#dcc8a8}
+#iMsg{color:#ffb4a6}
+.filters button{background:#fbf8f3}
 </style>
 </head>
 <body>
