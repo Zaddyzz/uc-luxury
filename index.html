@@ -300,6 +300,14 @@ input,textarea{font:16px Jost,sans-serif;color:var(--ink);background:#fbfaf7;bor
 .panel input,.panel textarea{color:#161412;background:rgb(251 248 243/.94)}
 
 #standT{display:inline-block;padding:4px 18px 6px;border-radius:99px;color:#fff;background:rgb(255 255 255/.16);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);border:1px solid rgb(255 255 255/.38);box-shadow:inset 0 1px 0 rgb(255 255 255/.45),0 8px 22px rgb(22 20 18/.28);text-shadow:0 1px 4px rgb(0 0 0/.35)}
+
+/* 3D view: model-viewer on the walnut glow */
+#m3d{position:fixed;inset:0;z-index:61;background:radial-gradient(60% 50% at 50% 48%,#6a4428,#1a100a)}
+#m3d[hidden]{display:none}
+#mv{width:100%;height:100%;--poster-color:transparent;background:transparent}
+#m3close{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:48px;height:48px;border-radius:50%;font-size:28px;line-height:1;color:#fff;background:rgb(255 255 255/.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgb(255 255 255/.38);z-index:2}
+.arbtn{position:absolute;left:50%;bottom:calc(56px + env(safe-area-inset-bottom));transform:translateX(-50%);min-height:46px;padding:0 20px;border-radius:99px;font-size:15px;color:#fff;background:rgb(231 194 122/.30);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgb(231 194 122/.85)}
+#stand .v3d{background:rgb(231 194 122/.30);border-color:rgb(231 194 122/.85)}
 </style>
 </head>
 <body>
@@ -315,6 +323,7 @@ input,textarea{font:16px Jost,sans-serif;color:var(--ink);background:#fbfaf7;bor
   <button class="turnbtn r" id="turnR" aria-label="Turn right"><b></b><span>&rarr;</span></button>
   <div class="vdots" id="vdots" aria-hidden="true"><i></i><i></i><i></i></div>
 </div>
+<div id="m3d" hidden role="dialog" aria-label="3D view"><model-viewer id="mv" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="0" rotation-per-second="20deg" exposure="1.5" environment-image="neutral" interaction-prompt="none" ar ar-modes="webxr scene-viewer quick-look" camera-orbit="35deg 75deg auto" alt="3D model of the product"><button slot="ar-button" class="arbtn">View in your space</button></model-viewer><button id="m3close" aria-label="Close 3D view">×</button><p class="zhint" id="m3hint">Drag to spin · pinch to zoom</p></div>
 <div id="zoom" hidden role="dialog" aria-label="Product photo, zoomed"><img id="zimg" alt=""><button id="zclose" aria-label="Close">×</button><p class="zhint">Pinch or double-tap to zoom · drag to look around</p></div>
 <section id="all" hidden aria-labelledby="allT"><div class="allbar"><h2 class="serif" id="allT">All <em>products</em></h2><button id="closeAll">Back</button></div><div class="allgrid" id="allGrid"></div></section>
 <section id="door" aria-label="UC Luxury storefront">
@@ -361,7 +370,7 @@ const STANDS={
 };
 const ORDER=["sneakers","watches","clothes","jewellery","bags","perfume","caps","sunglasses"];
 const PIECES=[
- {id:"s1",cat:"sneakers",g:"adistar",brand:"Adidas",n:"Adistar",v:"Olive",dot:"#6f6c5c",p:null,s:["40","41","42","43","44","45"],imgs:["ol-side","ol-front","ol-back","ol-side2","ol-top"],d:"Layered suede and mesh on a chunky cream sole."},
+ {id:"s1",cat:"sneakers",g:"adistar",brand:"Adidas",n:"Adistar",v:"Olive",dot:"#6f6c5c",p:null,s:["40","41","42","43","44","45"],imgs:["ol-side","ol-front","ol-back","ol-side2","ol-top"],glb:"img/3d/adistar-olive.glb",d:"Layered suede and mesh on a chunky cream sole."},
  {id:"s2",cat:"sneakers",g:"runner",brand:"Adidas",n:"Runner",v:"Silver",dot:"#c4c8cc",p:null,s:["40","41","42","43","44","45"],imgs:["sv-side","sv-front","sv-back","sv-side2"],d:"Silver overlays, white sculpted sole, grey grip underneath."},
  {id:"w1",cat:"watches",g:"poedagar",brand:"Poedagar",n:"9051 Chronograph",v:"Rose gold",dot:"#b97f62",p:null,s:["One size"],imgs:["pd-rose"],d:"Tonneau case, three sub-dials, brown strap."},
  {id:"w2",cat:"watches",g:"poedagar",brand:"Poedagar",n:"9051 Chronograph",v:"Gold & green",dot:"#2f7a4a",p:null,s:["One size"],imgs:["pd-green"],d:"Gold case over a green dial, green strap."},
@@ -529,7 +538,7 @@ function info(){const p=cur();
  if(!st.close)return `<p class="kicker">${esc(p.brand)}</p><h1>${esc(p.n)} <em>in ${esc(p.v)}</em></h1><p class="price">${ngn(p.p)}</p><p class="desc">${esc(p.d)}</p><button class="link" id="closer">Take a closer look <span>&rarr;</span></button>`;
  const sib=PIECES.filter(x=>x.g===p.g);
  return `<button class="back" id="away">&larr; Back to the ${esc(STANDS[st.cat].t.toLowerCase())}</button><p class="kicker">${esc(p.brand)}</p><h1>${esc(p.n)} <em>in ${esc(p.v)}</em></h1><p class="price">${ngn(p.p)}</p>
- <div class="tools">${p.imgs.length>1?`<button class="turn" id="turn">Turn it around <span>&#8635;</span></button><span class="kicker" id="ang" style="margin:0">View ${st.angle+1} of ${p.imgs.length}</span>`:`<span class="kicker" style="margin:0">Tap the photo to zoom in · move your finger over it to tilt</span>`}</div>
+ <div class="tools">${p.glb?`<button class="turn v3d" id="v3d">View in 3D <span>&#9651;</span></button>`:""}${p.imgs.length>1?`<button class="turn" id="turn">Turn it around <span>&#8635;</span></button><span class="kicker" id="ang" style="margin:0">View ${st.angle+1} of ${p.imgs.length}</span>`:`<span class="kicker" style="margin:0">Tap the photo to zoom in · move your finger over it to tilt</span>`}</div>
  ${sib.length>1?`<div class="lbl">Colour: ${esc(p.v)}</div><div class="sw">${sib.map(x=>`<button data-sib="${x.id}" style="background:${x.dot}" aria-label="${esc(x.v)}" aria-pressed="${x.id===p.id}"></button>`).join("")}</div>`:""}
  <div class="lbl">${p.s.length>1?"Size (EU)":"Size"}</div><div class="chipset">${p.s.map(s=>`<button class="chip" data-s="${esc(s)}" aria-pressed="${s===st.size}">${esc(s)}</button>`).join("")}</div>
  <div style="margin-top:20px"><button class="btn" id="add" ${st.size?"":"disabled"}><span>Add to bag</span><span>${p.p==null?"On request":ngn(p.p)}</span></button></div><div class="note" id="note">${st.size?"":"Choose a size"}</div>`}
@@ -627,6 +636,13 @@ fit();
  z.addEventListener("wheel",e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,t.s*(e.deltaY<0?1.15:1/1.15))},{passive:false});
  $("stage").addEventListener("click",e=>{const img=e.target.closest(".piece.front img");if(!img||!st.close)return;e.stopPropagation();openZoom(img.currentSrc||img.src,img.classList.contains("photo"))},true);
 }
+/* ---------- View in 3D (model-viewer loads only when first opened) ---------- */
+{let loaded=null;const load=()=>loaded||(loaded=new Promise((ok,no)=>{const sc=document.createElement("script");sc.type="module";sc.src="/vendor/model-viewer.min.js";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)}));
+ const open=async p=>{const m=$("m3d");m.hidden=false;$("m3hint").textContent="Loading 3D…";
+  try{await load();await customElements.whenDefined("model-viewer");const mv=$("mv");mv.src=p.glb;$("m3hint").textContent="Drag to spin · pinch to zoom"}catch(e){$("m3hint").textContent="3D couldn't load. Check your connection."}};
+ $("m3close").addEventListener("click",()=>{$("m3d").hidden=true});
+ addEventListener("keydown",e=>{if(e.key==="Escape")$("m3d").hidden=true});
+ $("stage").parentElement.addEventListener("click",e=>{if(e.target.closest("#v3d")){const p=L[st.front];if(p&&p.glb)open(p)}});}
 /* ---------- "View all" on a stand: every product on that stand as a plain list ---------- */
 function drawAll(){const k=st.cat;if(!k)return;const list=inCat(k);
  $("allT").innerHTML=`All <em>${esc(STANDS[k].t.toLowerCase())}</em>`;$("closeAll").textContent="← Back to the "+STANDS[k].t.toLowerCase();
