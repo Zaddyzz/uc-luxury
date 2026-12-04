@@ -115,6 +115,11 @@ body.inside .hint{opacity:1}body.inside .hint.gone{opacity:0}
   repeating-linear-gradient(90deg,#5e3b24 0 20px,#4d301d 20px 25px,#26170d 25px 29px,#3d2616 29px 31px),
   #3a2416}
 #stand .info{text-shadow:0 1px 10px rgb(0 0 0/.45)}
+/* the UC Luxury brass sign on the wall behind the line-up */
+#stand .shelf::before{content:"";position:absolute;right:4%;top:4%;width:clamp(70px,12vw,150px);aspect-ratio:489/377;z-index:0;pointer-events:none;
+ background:url(img/logo-gold.webp) center/contain no-repeat;filter:drop-shadow(3px 7px 6px rgb(15 8 3/.6)) drop-shadow(0 0 18px rgb(255 190 100/.28));animation:fade .9s .2s both}
+#stand .shelf.fx-rail::before{top:auto;bottom:4%}
+#stand .shelf.fx-case::before{top:10%;right:6%}
 #stand .count button{background:rgb(255 255 255/.10);border-color:rgb(255 255 255/.3);color:var(--ink)}
 #stand .piece img{filter:drop-shadow(0 18px 16px rgb(0 0 0/.45))}
 #stand .close .piece.front img{filter:drop-shadow(0 34px 24px rgb(0 0 0/.5))}
