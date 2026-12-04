@@ -124,7 +124,6 @@ body.inside .hint{opacity:1}body.inside .hint.gone{opacity:0}
 #stand .shelf::before{content:"";position:absolute;right:4%;top:4%;width:clamp(70px,12vw,150px);aspect-ratio:489/377;z-index:0;pointer-events:none;
  background:url(img/logo-gold.webp) center/contain no-repeat;filter:drop-shadow(3px 7px 6px rgb(15 8 3/.6)) drop-shadow(0 0 18px rgb(255 190 100/.28));animation:fade .9s .2s both}
 #stand .shelf.fx-rail::before{top:auto;bottom:4%}
-#stand .shelf.fx-case::before{top:10%;right:6%}
 #stand .count button{background:rgb(255 255 255/.10);border-color:rgb(255 255 255/.3);color:var(--ink)}
 #stand .piece img{filter:drop-shadow(0 18px 16px rgb(0 0 0/.45))}
 /* owner photos (not cut out): the frame hugs the photo, sitting on the shelf */
@@ -409,7 +408,7 @@ function openStand(key){if(st.cat)return;st.cat=key;st.front=0;st.close=false;st
  $("where").textContent="The boutique · "+STANDS[key].t;$("hint").classList.add("gone");
  zoomTo(key);setTimeout(()=>{build();$("stand").classList.add("open");$("stand").scrollTop=0;$("leave").focus({preventScroll:true})},RM?0:1250)}
 function leaveStand(){if(!st.cat)return;$("stand").classList.remove("open");st.cat=null;$("where").textContent="The boutique";zoomOut()}
-function fixture(fx){return fx==="rail"?'<div class="rail"></div>':fx==="case"?'<div class="case"></div>':'<div class="ledge"></div>'}
+function fixture(fx){return fx==="rail"?'<div class="rail"></div>':'<div class="ledge"></div>'} /* watches & jewellery sit on the walnut shelf too, no glass box */
 function build(){const S=STANDS[st.cat];L=inCat(st.cat);$("standT").textContent=S.t;
  const shelf=$("shelf"),stage=$("stage");
  if(!L.length){stage.innerHTML=`<div class="empty"><div class="art fx-${S.fx}">${fixture(S.fx)}${S.fx==="rail"?railHangers():""}</div><h2>${esc(S.t)} <em>arriving soon</em></h2><p>This stand is being stocked. Get a WhatsApp message when the first pieces land.</p><a class="btn glass" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent("Hello UC Luxury, please tell me when "+S.t.toLowerCase()+" arrive.")}"><span>Get alerts on WhatsApp</span><span>&rarr;</span></a></div>`;return}
