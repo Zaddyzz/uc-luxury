@@ -238,6 +238,15 @@ input,textarea{font:16px Jost,sans-serif;color:var(--ink);background:#fbfaf7;bor
 @media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr);min-height:0}.shelf{height:clamp(270px,76vw,430px)}}
 @media(max-width:600px){.piece{width:72%}.where{display:none}.front{aspect-ratio:4/5}.shopwall{grid-template-columns:1fr 1.6fr 1fr;gap:4%}.fascia{height:18%}.shopwall{inset:18% 0 0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* full-screen photo: pinch / double-tap to zoom, drag to pan */
+#zoom{position:fixed;inset:0;z-index:60;-webkit-user-select:none;user-select:none;background:radial-gradient(60% 50% at 50% 45%,#5a3a22,#1a100a);overflow:hidden;touch-action:none;display:flex;align-items:center;justify-content:center}
+#zoom[hidden]{display:none}
+#zimg{max-width:92vw;max-height:84vh;transform-origin:0 0;will-change:transform;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 20px 30px rgb(0 0 0/.5))}
+#zimg.photo{background:#fbf8f3;border-radius:6px}
+#zclose{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:48px;height:48px;border-radius:50%;font-size:28px;line-height:1;color:#fff;background:rgb(255 255 255/.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgb(255 255 255/.38)}
+.zhint{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;margin:0;font-size:13px;color:rgb(255 255 255/.75)}
+.close .piece.front img{cursor:zoom-in}
 </style>
 </head>
 <body>
@@ -253,6 +262,7 @@ input,textarea{font:16px Jost,sans-serif;color:var(--ink);background:#fbfaf7;bor
   <button class="turnbtn r" id="turnR" aria-label="Turn right"><b></b><span>&rarr;</span></button>
   <div class="vdots" id="vdots" aria-hidden="true"><i></i><i></i><i></i></div>
 </div>
+<div id="zoom" hidden role="dialog" aria-label="Product photo, zoomed"><img id="zimg" alt=""><button id="zclose" aria-label="Close">×</button><p class="zhint">Pinch or double-tap to zoom · drag to look around</p></div>
 <section id="all" hidden aria-labelledby="allT"><div class="allbar"><h2 class="serif" id="allT">All <em>products</em></h2><button id="closeAll">Back</button></div><div class="allgrid" id="allGrid"></div></section>
 <section id="door" aria-label="UC Luxury storefront">
   <div class="photo wide" role="img" aria-label="The UC Luxury storefront at dusk, lit windows showing sneakers, clothes and watches">
@@ -466,7 +476,7 @@ function info(){const p=cur();
  if(!st.close)return `<p class="kicker">${esc(p.brand)}</p><h1>${esc(p.n)} <em>in ${esc(p.v)}</em></h1><p class="price">${ngn(p.p)}</p><p class="desc">${esc(p.d)}</p><button class="link" id="closer">Take a closer look <span>&rarr;</span></button>`;
  const sib=PIECES.filter(x=>x.g===p.g);
  return `<button class="back" id="away">&larr; Back to the ${esc(STANDS[st.cat].t.toLowerCase())}</button><p class="kicker">${esc(p.brand)}</p><h1>${esc(p.n)} <em>in ${esc(p.v)}</em></h1><p class="price">${ngn(p.p)}</p>
- <div class="tools">${p.imgs.length>1?`<button class="turn" id="turn">Turn it around <span>&#8635;</span></button><span class="kicker" id="ang" style="margin:0">View ${st.angle+1} of ${p.imgs.length}</span>`:`<span class="kicker" style="margin:0">Move your finger or mouse over it to tilt</span>`}</div>
+ <div class="tools">${p.imgs.length>1?`<button class="turn" id="turn">Turn it around <span>&#8635;</span></button><span class="kicker" id="ang" style="margin:0">View ${st.angle+1} of ${p.imgs.length}</span>`:`<span class="kicker" style="margin:0">Tap the photo to zoom in · move your finger over it to tilt</span>`}</div>
  ${sib.length>1?`<div class="lbl">Colour: ${esc(p.v)}</div><div class="sw">${sib.map(x=>`<button data-sib="${x.id}" style="background:${x.dot}" aria-label="${esc(x.v)}" aria-pressed="${x.id===p.id}"></button>`).join("")}</div>`:""}
  <div class="lbl">${p.s.length>1?"Size (EU)":"Size"}</div><div class="chipset">${p.s.map(s=>`<button class="chip" data-s="${esc(s)}" aria-pressed="${s===st.size}">${esc(s)}</button>`).join("")}</div>
  <div style="margin-top:20px"><button class="btn" id="add" ${st.size?"":"disabled"}><span>Add to bag</span><span>${p.p==null?"On request":ngn(p.p)}</span></button></div><div class="note" id="note">${st.size?"":"Choose a size"}</div>`}
@@ -542,6 +552,28 @@ fit();
  stg.addEventListener("touchstart",e=>{if(!st.cat||e.touches.length>1||e.target.closest("button,a,input,select"))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
  stg.addEventListener("touchend",e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&!st.close&&L.length>1)select(st.front+(dx<0?1:-1))},{passive:true});}
+/* ---------- tap the close-up photo to see it full screen ---------- */
+{const z=$("zoom"),im=$("zimg");let t={s:1,x:0,y:0},pts=new Map(),start=null,lastTap=0;
+ const apply=()=>{im.style.transform=`translate(${t.x}px,${t.y}px) scale(${t.s})`};
+ const base=()=>{t={s:1,x:0,y:0};apply()};
+ const zoomAt=(cx,cy,ns)=>{const r=im.getBoundingClientRect(),ox=r.left-t.x,oy=r.top-t.y;ns=Math.max(1,Math.min(5,ns));
+  const px=(cx-ox-t.x)/t.s,py=(cy-oy-t.y)/t.s;t.x=cx-ox-px*ns;t.y=cy-oy-py*ns;t.s=ns;if(ns===1){t.x=0;t.y=0}apply()};
+ window.openZoom=(src,photo)=>{im.src=src;im.classList.toggle("photo",!!photo);base();z.hidden=false};
+ const close=()=>{z.hidden=true;pts.clear()};
+ $("zclose").addEventListener("click",close);
+ addEventListener("keydown",e=>{if(e.key==="Escape"&&!z.hidden)close()});
+ z.addEventListener("pointerdown",e=>{if(e.target.id==="zclose")return;z.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const now=Date.now();if(pts.size===1){if(now-lastTap<300){zoomAt(e.clientX,e.clientY,t.s>1?1:2.6);lastTap=0}else lastTap=now}
+  start={t:{...t},pts:new Map([...pts].map(([k,v])=>[k,{...v}]))}});
+ z.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const P=[...pts.values()],S=[...start.pts.values()];
+  if(P.length>=2&&S.length>=2){const d=Math.hypot(P[0].x-P[1].x,P[0].y-P[1].y),d0=Math.hypot(S[0].x-S[1].x,S[0].y-S[1].y)||1;
+   const cx=(P[0].x+P[1].x)/2,cy=(P[0].y+P[1].y)/2;t={...start.t};zoomAt(cx,cy,start.t.s*d/d0)}
+  else if(P.length===1&&t.s>1){const k=[...pts.keys()][0],s0=start.pts.get(k);if(s0){t.x=start.t.x+P[0].x-s0.x;t.y=start.t.y+P[0].y-s0.y;apply()}}});
+ const up=e=>{pts.delete(e.pointerId);start={t:{...t},pts:new Map([...pts].map(([k,v])=>[k,{...v}]))}};
+ z.addEventListener("pointerup",up);z.addEventListener("pointercancel",up);
+ z.addEventListener("wheel",e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,t.s*(e.deltaY<0?1.15:1/1.15))},{passive:false});
+ $("stage").addEventListener("click",e=>{const img=e.target.closest(".piece.front img");if(!img||!st.close)return;e.stopPropagation();openZoom(img.currentSrc||img.src,img.classList.contains("photo"))},true);
+}
 /* ---------- "View all" on a stand: every product on that stand as a plain list ---------- */
 function drawAll(){const k=st.cat;if(!k)return;const list=inCat(k);
  $("allT").innerHTML=`All <em>${esc(STANDS[k].t.toLowerCase())}</em>`;$("closeAll").textContent="← Back to the "+STANDS[k].t.toLowerCase();
