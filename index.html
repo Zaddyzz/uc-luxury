@@ -61,6 +61,7 @@ body.inside:not(.zoomed) .vdots{opacity:1}
 header{opacity:0;pointer-events:none;transition:opacity .8s}
 body.inside header{opacity:1;pointer-events:auto}
 #door{position:fixed;left:0;right:0;bottom:0;top:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(28px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));pointer-events:none;transition:opacity .6s}
+#door[hidden]{display:none!important}
 #door.in{opacity:0;transition:opacity .6s}
 /* storefront photo: fixed-aspect box that covers the screen; the two glass doors are separate layers */
 #door .photo{position:absolute;left:50%;top:40%;z-index:-1;background:#1b1712;transition:transform 2.3s cubic-bezier(.55,0,.25,1) .25s}
@@ -115,6 +116,10 @@ body.inside .hint{opacity:1}body.inside .hint.gone{opacity:0}
   repeating-linear-gradient(90deg,#5e3b24 0 20px,#4d301d 20px 25px,#26170d 25px 29px,#3d2616 29px 31px),
   #3a2416}
 #stand .info{text-shadow:0 1px 10px rgb(0 0 0/.45)}
+/* glass bubble, same as the stand labels on the shop floor */
+.btn.glass{border-radius:99px;color:#fff;background:rgb(255 255 255/.16);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
+ border:1px solid rgb(255 255 255/.38);box-shadow:inset 0 1px 0 rgb(255 255 255/.45),0 8px 22px rgb(22 20 18/.28);text-shadow:0 1px 2px rgb(0 0 0/.35);transition:background .2s}
+.btn.glass:hover{background:rgb(255 255 255/.26)}
 /* the UC Luxury brass sign on the wall behind the line-up */
 #stand .shelf::before{content:"";position:absolute;right:4%;top:4%;width:clamp(70px,12vw,150px);aspect-ratio:489/377;z-index:0;pointer-events:none;
  background:url(img/logo-gold.webp) center/contain no-repeat;filter:drop-shadow(3px 7px 6px rgb(15 8 3/.6)) drop-shadow(0 0 18px rgb(255 190 100/.28));animation:fade .9s .2s both}
@@ -403,7 +408,7 @@ function leaveStand(){if(!st.cat)return;$("stand").classList.remove("open");st.c
 function fixture(fx){return fx==="rail"?'<div class="rail"></div>':fx==="case"?'<div class="case"></div>':'<div class="ledge"></div>'}
 function build(){const S=STANDS[st.cat];L=inCat(st.cat);$("standT").textContent=S.t;
  const shelf=$("shelf"),stage=$("stage");
- if(!L.length){stage.innerHTML=`<div class="empty"><div class="art fx-${S.fx}">${fixture(S.fx)}${S.fx==="rail"?railHangers():""}</div><h2>${esc(S.t)} <em>arriving soon</em></h2><p>This stand is being stocked. Get a WhatsApp message when the first pieces land.</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent("Hello UC Luxury, please tell me when "+S.t.toLowerCase()+" arrive.")}"><span>Get alerts on WhatsApp</span><span>&rarr;</span></a></div>`;return}
+ if(!L.length){stage.innerHTML=`<div class="empty"><div class="art fx-${S.fx}">${fixture(S.fx)}${S.fx==="rail"?railHangers():""}</div><h2>${esc(S.t)} <em>arriving soon</em></h2><p>This stand is being stocked. Get a WhatsApp message when the first pieces land.</p><a class="btn glass" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent("Hello UC Luxury, please tell me when "+S.t.toLowerCase()+" arrive.")}"><span>Get alerts on WhatsApp</span><span>&rarr;</span></a></div>`;return}
  if(!$("shelf")){stage.innerHTML='<div class="shelf" id="shelf"></div><div class="info" id="info"></div>'}
  const sh=$("shelf");sh.className="shelf fx-"+S.fx;
  sh.innerHTML=`<div class="fx">${fixture(S.fx)}</div>`+L.map((p,i)=>`<div class="piece" data-idx="${i}" style="--i:${i}"><div class="in"><div class="bob"><div class="tilt"><img src="${src(p.imgs[0])}" alt="${esc(p.brand+" "+p.n+" in "+p.v)}"></div></div></div></div>`).join("")+
@@ -422,7 +427,7 @@ function swapIn(el,html){if(RM){el.innerHTML=html;return}
   el.animate([{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],{duration:420,easing:"cubic-bezier(.2,.8,.2,1)"})})}
 function info(){const p=cur();
  if(p.sample){const alert=`https://wa.me/${WA}?text=${encodeURIComponent("Hello UC Luxury, please tell me when "+STANDS[st.cat].t.toLowerCase()+" arrive.")}`;
-  return `${st.close?`<button class="back" id="away">&larr; Back to the ${esc(STANDS[st.cat].t.toLowerCase())}</button>`:""}<p class="kicker"><span class="samp">Sample · AI-generated image</span></p><h1>${esc(p.n)} <em>in ${esc(p.v)}</em></h1><p class="price">Coming soon · not for sale yet</p><p class="desc">${esc(p.d)} Real pieces and prices appear here when UC Luxury stocks this stand.</p>${st.close?`<a class="btn" target="_blank" rel="noopener" href="${alert}"><span>Tell me when it lands</span><span>&rarr;</span></a>`:`<button class="link" id="closer">Take a closer look <span>&rarr;</span></button>`}`}
+  return `${st.close?`<button class="back" id="away">&larr; Back to the ${esc(STANDS[st.cat].t.toLowerCase())}</button>`:""}<p class="kicker"><span class="samp">Sample · AI-generated image</span></p><h1>${esc(p.n)} <em>in ${esc(p.v)}</em></h1><p class="price">Coming soon · not for sale yet</p><p class="desc">${esc(p.d)} Real pieces and prices appear here when UC Luxury stocks this stand.</p>${st.close?`<a class="btn glass" target="_blank" rel="noopener" href="${alert}"><span>Tell me when it lands</span><span>&rarr;</span></a>`:`<button class="link" id="closer">Take a closer look <span>&rarr;</span></button>`}`}
  if(!st.close)return `<p class="kicker">${esc(p.brand)}</p><h1>${esc(p.n)} <em>in ${esc(p.v)}</em></h1><p class="price">${ngn(p.p)}</p><p class="desc">${esc(p.d)}</p><button class="link" id="closer">Take a closer look <span>&rarr;</span></button>`;
  const sib=PIECES.filter(x=>x.g===p.g);
  return `<button class="back" id="away">&larr; Back to the ${esc(STANDS[st.cat].t.toLowerCase())}</button><p class="kicker">${esc(p.brand)}</p><h1>${esc(p.n)} <em>in ${esc(p.v)}</em></h1><p class="price">${ngn(p.p)}</p>
