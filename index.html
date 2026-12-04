@@ -446,7 +446,7 @@ function build(){const S=STANDS[st.cat];L=inCat(st.cat);$("standT").textContent=
  if(!L.length){stage.innerHTML=`<div class="empty"><div class="art fx-${S.fx}">${fixture(S.fx)}${S.fx==="rail"?railHangers():""}</div><h2>${esc(S.t)} <em>arriving soon</em></h2><p>This stand is being stocked. Get a WhatsApp message when the first pieces land.</p><a class="btn glass" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent("Hello UC Luxury, please tell me when "+S.t.toLowerCase()+" arrive.")}"><span>Get alerts on WhatsApp</span><span>&rarr;</span></a></div>`;return}
  if(!$("shelf")){stage.innerHTML='<div class="shelf" id="shelf"></div><div class="info" id="info"></div>'}
  const sh=$("shelf");sh.className="shelf fx-"+S.fx;
- sh.innerHTML=`<div class="fx">${fixture(S.fx)}</div>`+L.map((p,i)=>`<div class="piece" data-idx="${i}" style="--i:${i}"><div class="in"><div class="bob"><div class="tilt"><img${p.owner?' class="photo"':""} src="${src(p.imgs[0])}" alt="${esc(p.brand+" "+p.n+" in "+p.v)}"></div></div></div></div>`).join("")+
+ sh.innerHTML=`<div class="fx">${fixture(S.fx)}</div>`+L.map((p,i)=>`<div class="piece" data-idx="${i}" style="--i:${i}"><div class="in"><div class="bob"><div class="tilt"><img${p.owner&&!/\.png$/.test(p.imgs[0])?' class="photo"':""} src="${src(p.imgs[0])}" alt="${esc(p.brand+" "+p.n+" in "+p.v)}"></div></div></div></div>`).join("")+
  (L.length>1?`<div class="count"><button id="prev" aria-label="Previous piece">&larr;</button><span id="pos"></span><button id="next" aria-label="Next piece">&rarr;</button></div>`:"");
  els=[...sh.querySelectorAll(".piece")];$("stage").classList.remove("close");render(false)}
 function railHangers(){return [1,2,3,4,5,6].map(i=>`<svg style="position:absolute;top:6%;left:${i*13}%;width:7%" viewBox="-26 -20 52 36" aria-hidden="true"><use href="#hanger"/></svg>`).join("")}
@@ -545,7 +545,7 @@ fit();
 /* ---------- "View all" on a stand: every product on that stand as a plain list ---------- */
 function drawAll(){const k=st.cat;if(!k)return;const list=inCat(k);
  $("allT").innerHTML=`All <em>${esc(STANDS[k].t.toLowerCase())}</em>`;$("closeAll").textContent="← Back to the "+STANDS[k].t.toLowerCase();
- $("allGrid").innerHTML=list.map(p=>`<button class="acard" data-id="${esc(p.id)}"><span class="aimg"><img${p.owner?' class="photo"':""} src="${src(p.imgs[0])}" alt="" loading="lazy"></span><span class="an">${esc((p.sample?"":p.brand+" ")+p.n)}</span><span class="av">${esc(p.v)}</span>${p.sample?'<span class="ap s">Sample · coming soon</span>':`<span class="ap">${esc(ngn(p.p))}</span>`}</button>`).join("")}
+ $("allGrid").innerHTML=list.map(p=>`<button class="acard" data-id="${esc(p.id)}"><span class="aimg"><img${p.owner&&!/\.png$/.test(p.imgs[0])?' class="photo"':""} src="${src(p.imgs[0])}" alt="" loading="lazy"></span><span class="an">${esc((p.sample?"":p.brand+" ")+p.n)}</span><span class="av">${esc(p.v)}</span>${p.sample?'<span class="ap s">Sample · coming soon</span>':`<span class="ap">${esc(ngn(p.p))}</span>`}</button>`).join("")}
 function openAll(){if(!st.cat)return;drawAll();$("all").hidden=false;$("all").scrollTop=0;$("closeAll").focus({preventScroll:true})}
 function closeAll(){$("all").hidden=true}
 $("viewAll").addEventListener("click",openAll);$("closeAll").addEventListener("click",closeAll);$("home").addEventListener("click",closeAll);
