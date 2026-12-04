@@ -8,7 +8,26 @@
           "value": "public, max-age=604800"
         }
       ]
+    },
+    {
+      "source": "/admin",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
   ],
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://br-floral-brook-bd5ugo1s-shop.compute.c-8.us-east-2.aws.neon.tech/api/:path*"
+    }
+  ]
 }

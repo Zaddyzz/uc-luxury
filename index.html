@@ -127,6 +127,10 @@ body.inside .hint{opacity:1}body.inside .hint.gone{opacity:0}
 #stand .shelf.fx-case::before{top:10%;right:6%}
 #stand .count button{background:rgb(255 255 255/.10);border-color:rgb(255 255 255/.3);color:var(--ink)}
 #stand .piece img{filter:drop-shadow(0 18px 16px rgb(0 0 0/.45))}
+/* owner photos (not cut out): the frame hugs the photo, sitting on the shelf */
+#stand .tilt:has(img.photo){display:flex;align-items:flex-end;justify-content:center}
+#stand .fx-rail .tilt:has(img.photo){align-items:flex-start}
+#stand .piece img.photo{width:auto;height:auto;max-width:100%;max-height:100%;border-radius:6px;background:#fbf8f3;padding:3%;box-shadow:0 0 0 1px rgb(255 230 180/.35),0 18px 34px rgb(0 0 0/.45);filter:none}
 #stand .close .piece.front img{filter:drop-shadow(0 34px 24px rgb(0 0 0/.5))}
 #stand.open{opacity:1;visibility:visible;transition:opacity .6s}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
@@ -315,16 +319,15 @@ const PIECES=[
 ];
 const WA="2348103620450"; /* UC Luxury orders: +234 810 362 0450 */
 const $=id=>document.getElementById(id);
-const src=k=>`img/${k}.webp`;
+const src=k=>k.startsWith("/")?k:`img/${k}.webp`;
 const ngn=n=>n==null?"Price on request":"₦"+n.toLocaleString("en-NG");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const byId=id=>PIECES.find(p=>p.id===id);
-const pageOf=p=>`https://uc-luxury.vercel.app/p/${p.id}`; /* share page: WhatsApp shows the product photo */
+const pageOf=p=>p.owner?`https://uc-luxury.vercel.app/api/share/${p.id}`:`https://uc-luxury.vercel.app/p/${p.id}`; /* share page: WhatsApp shows the product photo */
 const inCat=c=>PIECES.filter(p=>p.cat===c);
 PIECES.forEach(p=>p.imgs.forEach(k=>{const i=new Image();i.src=src(k)}));
 let bag=[];try{bag=JSON.parse(localStorage.getItem("ucbag4")||"[]")}catch(e){bag=[]}
-bag=bag.filter(l=>byId(l.id));
 const save=()=>{try{localStorage.setItem("ucbag4",JSON.stringify(bag))}catch(e){}};
 
 /* ---------- entrance: the 3D scene walks you in ---------- */
@@ -332,7 +335,7 @@ const save=()=>{try{localStorage.setItem("ucbag4",JSON.stringify(bag))}catch(e){
 /* stand labels on the floor + chip bar */
 const realN=k=>inCat(k).filter(p=>!p.sample).length,sampN=k=>inCat(k).filter(p=>p.sample).length;
 const tagTxt=k=>{const n=realN(k);return n?n+(n>1?" pieces":" piece"):sampN(k)?"preview":"soon"};
-$("chips").innerHTML=ORDER.map(k=>`<button data-stand="${k}">${STANDS[k].t} <b>${realN(k)||(sampN(k)?"preview":"soon")}</b></button>`).join("");
+const drawChips=()=>{$("chips").innerHTML=ORDER.map(k=>`<button data-stand="${k}">${STANDS[k].t} <b>${realN(k)||(sampN(k)?"preview":"soon")}</b></button>`).join("")};drawChips();
 /* ---------- the shop floor: a photo you step into, zoom into a stand ---------- */
 /* ---------- the shop floor: three views, swipe or tap the arrows to turn ---------- */
 const VIEWS=[
@@ -342,9 +345,9 @@ const vEls=[...document.querySelectorAll("#floor .view")];
 let vi=0,stop=-1,base={s:1,tx:0,ty:0},geo={bw:0,bh:0,stops:[0]};
 const fboxOf=i=>vEls[i].querySelector(".fbox"),fbox0=()=>fboxOf(vi);
 const viewOf=k=>VIEWS.findIndex(v=>v.r[k]);
-vEls.forEach((el,i)=>{const V=VIEWS[i];el.querySelector("img").src=V.src;const pct=(v,t)=>(v/t*100).toFixed(3)+"%";
+const drawTags=()=>vEls.forEach((el,i)=>{const V=VIEWS[i];if(!el.querySelector("img").src)el.querySelector("img").src=V.src;const pct=(v,t)=>(v/t*100).toFixed(3)+"%";
  el.querySelector(".hots").innerHTML=Object.entries(V.r).map(([k,[x0,y0,x1,y1]])=>`<button class="hot" data-stand="${k}" aria-label="${STANDS[k].t}" style="left:${pct(x0,V.W)};top:${pct(y0,V.H)};width:${pct(x1-x0,V.W)};height:${pct(y1-y0,V.H)}"></button>`).join("")+
- Object.entries(V.r).map(([k,[x0,y0,x1,y1]])=>`<button class="tag${realN(k)?"":" soon"}${k==="caps"?" below":""}" data-stand="${k}" style="left:${pct((x0+x1)/2,V.W)};top:${pct(k==="caps"?y1:y0,V.H)}">${STANDS[k].t} <small>${tagTxt(k)}</small></button>`).join("")});
+ Object.entries(V.r).map(([k,[x0,y0,x1,y1]])=>`<button class="tag${realN(k)?"":" soon"}${k==="caps"?" below":""}" data-stand="${k}" style="left:${pct((x0+x1)/2,V.W)};top:${pct(k==="caps"?y1:y0,V.H)}">${STANDS[k].t} <small>${tagTxt(k)}</small></button>`).join("")});drawTags();
 function setT(t,box=fbox0()){box.style.transform=`translate(${t.tx}px,${t.ty}px) scale(${t.s})`}
 function fit(){const V0=VIEWS[vi],vw=innerWidth,vh=innerHeight,ar=V0.W/V0.H,bh=vh,bw=Math.max(vw,bh*ar),h=bw/ar;
  const over=bw-vw,k=bw/V0.W;
@@ -412,7 +415,7 @@ function build(){const S=STANDS[st.cat];L=inCat(st.cat);$("standT").textContent=
  if(!L.length){stage.innerHTML=`<div class="empty"><div class="art fx-${S.fx}">${fixture(S.fx)}${S.fx==="rail"?railHangers():""}</div><h2>${esc(S.t)} <em>arriving soon</em></h2><p>This stand is being stocked. Get a WhatsApp message when the first pieces land.</p><a class="btn glass" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent("Hello UC Luxury, please tell me when "+S.t.toLowerCase()+" arrive.")}"><span>Get alerts on WhatsApp</span><span>&rarr;</span></a></div>`;return}
  if(!$("shelf")){stage.innerHTML='<div class="shelf" id="shelf"></div><div class="info" id="info"></div>'}
  const sh=$("shelf");sh.className="shelf fx-"+S.fx;
- sh.innerHTML=`<div class="fx">${fixture(S.fx)}</div>`+L.map((p,i)=>`<div class="piece" data-idx="${i}" style="--i:${i}"><div class="in"><div class="bob"><div class="tilt"><img src="${src(p.imgs[0])}" alt="${esc(p.brand+" "+p.n+" in "+p.v)}"></div></div></div></div>`).join("")+
+ sh.innerHTML=`<div class="fx">${fixture(S.fx)}</div>`+L.map((p,i)=>`<div class="piece" data-idx="${i}" style="--i:${i}"><div class="in"><div class="bob"><div class="tilt"><img${p.owner?' class="photo"':""} src="${src(p.imgs[0])}" alt="${esc(p.brand+" "+p.n+" in "+p.v)}"></div></div></div></div>`).join("")+
  (L.length>1?`<div class="count"><button id="prev" aria-label="Previous piece">&larr;</button><span id="pos"></span><button id="next" aria-label="Next piece">&rarr;</button></div>`:"");
  els=[...sh.querySelectorAll(".piece")];$("stage").classList.remove("close");render(false)}
 function railHangers(){return [1,2,3,4,5,6].map(i=>`<svg style="position:absolute;top:6%;left:${i*13}%;width:7%" viewBox="-26 -20 52 36" aria-hidden="true"><use href="#hanger"/></svg>`).join("")}
@@ -503,7 +506,14 @@ document.addEventListener("keydown",e=>{
 let sx=null;$("stand").addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
 $("stand").addEventListener("touchend",e=>{if(sx==null||!L.length||!st.cat)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)<50)return;st.close?turn():select(st.front+(dx<0?1:-1))},{passive:true});
 fit();
-(function deep(){const m=location.hash.match(/^#p=([\w-]+)$/),p=m&&byId(m[1]);if(!p)return;
+/* ---------- the owner's own products (added at /admin) ---------- */
+const ownerReady=fetch("/api/items").then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})).then(({items=[]})=>{
+ const mine=items.filter(it=>STANDS[it.cat]&&it.image_keys&&it.image_keys.length).map(it=>({id:it.id,cat:it.cat,owner:true,
+  g:"o-"+(it.brand+"-"+it.name).toLowerCase().replace(/[^a-z0-9]+/g,"-"),brand:it.brand||"UC Luxury",n:it.name,v:it.colour||"",dot:"#c9a24a",
+  p:it.price_ngn==null?null:Number(it.price_ngn),s:it.sizes&&it.sizes.length?it.sizes:["One size"],imgs:it.image_keys.map(k=>"/api/photo/"+k),d:it.description||""}));
+ if(mine.length){const cats=new Set(mine.map(m=>m.cat));for(let k=PIECES.length-1;k>=0;k--)if(PIECES[k].sample&&cats.has(PIECES[k].cat))PIECES.splice(k,1);PIECES.push(...mine);drawChips();drawTags();clampTags()}
+ bag=bag.filter(l=>byId(l.id));save();lines()});
+(async function deep(){const m=location.hash.match(/^#p=([\w-]+)$/);if(!m)return;await ownerReady;const p=byId(m[1]);if(!p)return;
  $("door").hidden=true;document.body.classList.add("inside");$("hint").classList.add("gone");fit();
  openStand(p.cat);setTimeout(()=>{const i=L.findIndex(x=>x.id===p.id);if(i>0)select(i)},RM?50:1400)})();
 window.UC={openStand};
