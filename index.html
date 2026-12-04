@@ -27,19 +27,17 @@ header{position:fixed;inset:0 0 auto;height:var(--hdr);z-index:40;display:flex;a
 .logo img{height:38px;width:auto}
 .where{font-size:14px;color:var(--mute);flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bagbtn{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px}
-.hright{display:flex;align-items:center;gap:clamp(14px,3vw,28px)}
-#openAll{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--gold)}
-.alllink{pointer-events:auto;margin-top:-6px;color:#fff;font-size:14px;text-decoration:underline;text-underline-offset:4px;text-shadow:0 1px 6px rgb(0 0 0/.6)}
-#door.zoom .alllink{opacity:0;transition:opacity .4s}
 /* all products: a plain list for quick browsing */
 #all{position:fixed;inset:var(--hdr) 0 0;z-index:38;overflow-y:auto;background:var(--paper);padding:20px max(4vw,16px) 40px}
 #all[hidden]{display:none}
 .allbar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;max-width:1200px;margin:0 auto 14px}
 .allbar h2{margin:0;font-size:clamp(34px,6vw,52px);line-height:1}
 .allbar button{min-height:44px;font-size:14px;color:var(--mute);text-decoration:underline;text-underline-offset:4px}
-.alltabs{display:flex;gap:8px;overflow-x:auto;max-width:1200px;margin:0 auto 18px;padding-bottom:4px;scrollbar-width:none}.alltabs::-webkit-scrollbar{display:none}
-.alltabs button{flex:none;min-height:40px;padding:0 15px;border-radius:99px;border:1px solid var(--line);background:#fbf8f3;font-size:14px;white-space:nowrap}
-.alltabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.allbar{margin-bottom:20px!important}
+/* "View all" on the stand page: same glass bubble as the floor labels */
+.bar2 .tr{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.viewall{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 15px;border-radius:99px;font-size:14px;color:#fff;background:rgb(255 255 255/.16);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);border:1px solid rgb(255 255 255/.38);box-shadow:inset 0 1px 0 rgb(255 255 255/.45),0 8px 22px rgb(22 20 18/.28);text-shadow:0 1px 2px rgb(0 0 0/.35)}
+.viewall:hover{background:rgb(255 255 255/.26)}
 .allgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;max-width:1200px;margin:0 auto}
 .acard{display:flex;flex-direction:column;text-align:left;gap:2px}
 .aimg{display:block;width:100%;aspect-ratio:4/5;border-radius:8px;background:radial-gradient(70% 60% at 50% 45%,#fff,#ece5da);overflow:hidden;margin-bottom:8px;transition:transform .25s}
@@ -49,7 +47,7 @@ header{position:fixed;inset:0 0 auto;height:var(--hdr);z-index:40;display:flex;a
 .an{font-weight:500;font-size:15px;line-height:1.3}
 .av{font-size:13px;color:var(--mute)}
 .ap{font-size:14px;margin-top:2px}.ap.s{font-size:12px;color:var(--gold)}
-@media(max-width:600px){.allgrid{grid-template-columns:repeat(2,1fr);gap:12px}.hright #openAll{font-size:13px}}
+@media(max-width:600px){.allgrid{grid-template-columns:repeat(2,1fr);gap:12px}}
 .bagbtn b{background:var(--ink);color:var(--paper);border-radius:99px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px;font-weight:500}
 
 /* ---------- 3D canvas + entrance ---------- */
@@ -236,7 +234,7 @@ input,textarea{font:16px Jost,sans-serif;color:var(--ink);background:#fbfaf7;bor
 <header>
   <a class="logo" href="#" id="home" aria-label="UC Luxury, back to the boutique floor"><img src="img/logo-ink.webp" alt="UC Luxury"></a>
   <span class="where" id="where">The boutique</span>
-  <div class="hright"><button class="bagbtn" id="openAll" aria-haspopup="dialog">Shop all</button><button class="bagbtn" id="openBag" aria-label="Open bag">Bag <b id="count">0</b></button></div>
+  <button class="bagbtn" id="openBag" aria-label="Open bag">Bag <b id="count">0</b></button>
 </header>
 
 <div id="floor" aria-label="Inside the UC Luxury boutique. Swipe to turn, tap a stand.">
@@ -245,7 +243,7 @@ input,textarea{font:16px Jost,sans-serif;color:var(--ink);background:#fbfaf7;bor
   <button class="turnbtn r" id="turnR" aria-label="Turn right"><b></b><span>&rarr;</span></button>
   <div class="vdots" id="vdots" aria-hidden="true"><i></i><i></i><i></i></div>
 </div>
-<section id="all" hidden aria-label="All products"><div class="allbar"><h2 class="serif">All <em>products</em></h2><button id="closeAll">Back to the boutique</button></div><div class="alltabs" id="allTabs" role="group" aria-label="Filter by stand"></div><div class="allgrid" id="allGrid"></div></section>
+<section id="all" hidden aria-labelledby="allT"><div class="allbar"><h2 class="serif" id="allT">All <em>products</em></h2><button id="closeAll">Back</button></div><div class="allgrid" id="allGrid"></div></section>
 <section id="door" aria-label="UC Luxury storefront">
   <div class="photo wide" role="img" aria-label="The UC Luxury storefront at dusk, lit windows showing sneakers, clothes and watches">
     <img src="img/open-wide.webp" alt="">
@@ -257,14 +255,13 @@ input,textarea{font:16px Jost,sans-serif;color:var(--ink);background:#fbfaf7;bor
   </div>
   <p class="welcome">Welcome to <em>UC Luxury</em></p>
   <button class="enter" id="enter">Enter the boutique</button>
-  <button class="alllink" id="doorAll">or see all products</button>
 </section>
 <p class="hint" id="hint">Tap a stand to step closer</p>
 <nav id="chips" aria-label="Stands"></nav>
 
 <!-- one stand, after the zoom -->
 <section id="stand" aria-live="polite" aria-label="Stand">
-  <div class="wrap bar2"><button class="back" id="leave">&larr; Back to the boutique</button><h2 id="standT">Stand</h2></div>
+  <div class="wrap bar2"><button class="back" id="leave">&larr; Back to the boutique</button><div class="tr"><h2 id="standT">Stand</h2><button class="viewall" id="viewAll" aria-haspopup="dialog">View all</button></div></div>
   <div class="wrap stage" id="stage">
     <div class="shelf" id="shelf"></div>
     <div class="info" id="info"></div>
@@ -432,9 +429,9 @@ const cur=()=>st.close&&st.sel?byId(st.sel):L[st.front];
 function openStand(key){if(st.cat)return;st.cat=key;st.front=0;st.close=false;st.sel=null;st.angle=0;
  $("where").textContent="The boutique · "+STANDS[key].t;$("hint").classList.add("gone");
  zoomTo(key);setTimeout(()=>{build();$("stand").classList.add("open");$("stand").scrollTop=0;$("leave").focus({preventScroll:true})},RM?0:1250)}
-function leaveStand(){if(!st.cat)return;$("stand").classList.remove("open");st.cat=null;$("where").textContent="The boutique";zoomOut()}
+function leaveStand(){if(!st.cat)return;closeAll();$("stand").classList.remove("open");st.cat=null;$("where").textContent="The boutique";zoomOut()}
 function fixture(fx){return fx==="rail"?'<div class="rail"></div>':'<div class="ledge"></div>'} /* watches & jewellery sit on the walnut shelf too, no glass box */
-function build(){const S=STANDS[st.cat];L=inCat(st.cat);$("standT").textContent=S.t;
+function build(){const S=STANDS[st.cat];L=inCat(st.cat);$("standT").textContent=S.t;$("viewAll").textContent=`View all ${L.length} →`;
  const shelf=$("shelf"),stage=$("stage");
  if(!L.length){stage.innerHTML=`<div class="empty"><div class="art fx-${S.fx}">${fixture(S.fx)}${S.fx==="rail"?railHangers():""}</div><h2>${esc(S.t)} <em>arriving soon</em></h2><p>This stand is being stocked. Get a WhatsApp message when the first pieces land.</p><a class="btn glass" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent("Hello UC Luxury, please tell me when "+S.t.toLowerCase()+" arrive.")}"><span>Get alerts on WhatsApp</span><span>&rarr;</span></a></div>`;return}
  if(!$("shelf")){stage.innerHTML='<div class="shelf" id="shelf"></div><div class="info" id="info"></div>'}
@@ -530,24 +527,14 @@ document.addEventListener("keydown",e=>{
 let sx=null;$("stand").addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
 $("stand").addEventListener("touchend",e=>{if(sx==null||!L.length||!st.cat)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)<50)return;st.close?turn():select(st.front+(dx<0?1:-1))},{passive:true});
 fit();
-/* ---------- all products: a plain list, tap one to open it on its stand ---------- */
-let allCat="all";
-function drawAll(){
- const cats=ORDER.filter(k=>inCat(k).length);
- $("allTabs").innerHTML=[["all","All"],...cats.map(k=>[k,STANDS[k].t])].map(([k,t])=>`<button data-c="${k}" aria-pressed="${allCat===k}">${esc(t)}</button>`).join("");
- const list=(allCat==="all"?ORDER.flatMap(k=>inCat(k)):inCat(allCat));
- $("allGrid").innerHTML=list.map(p=>`<button class="acard" data-id="${esc(p.id)}"><span class="aimg"><img${p.owner?' class="photo"':""} src="${src(p.imgs[0])}" alt="" loading="lazy"></span><span class="an">${esc((p.sample?"":p.brand+" ")+p.n)}</span><span class="av">${esc(p.v)}</span>${p.sample?'<span class="ap s">Sample · coming soon</span>':`<span class="ap">${esc(ngn(p.p))}</span>`}</button>`).join("");
-}
-function openAll(){drawAll();$("all").hidden=false;$("all").scrollTop=0;document.body.classList.add("inside");$("door").hidden=true;$("closeAll").focus({preventScroll:true})}
+/* ---------- "View all" on a stand: every product on that stand as a plain list ---------- */
+function drawAll(){const k=st.cat;if(!k)return;const list=inCat(k);
+ $("allT").innerHTML=`All <em>${esc(STANDS[k].t.toLowerCase())}</em>`;$("closeAll").textContent="← Back to the "+STANDS[k].t.toLowerCase();
+ $("allGrid").innerHTML=list.map(p=>`<button class="acard" data-id="${esc(p.id)}"><span class="aimg"><img${p.owner?' class="photo"':""} src="${src(p.imgs[0])}" alt="" loading="lazy"></span><span class="an">${esc((p.sample?"":p.brand+" ")+p.n)}</span><span class="av">${esc(p.v)}</span>${p.sample?'<span class="ap s">Sample · coming soon</span>':`<span class="ap">${esc(ngn(p.p))}</span>`}</button>`).join("")}
+function openAll(){if(!st.cat)return;drawAll();$("all").hidden=false;$("all").scrollTop=0;$("closeAll").focus({preventScroll:true})}
 function closeAll(){$("all").hidden=true}
-$("openAll").addEventListener("click",openAll);$("doorAll").addEventListener("click",()=>{fit();openAll()});
-$("closeAll").addEventListener("click",closeAll);$("home").addEventListener("click",closeAll);
-$("allTabs").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){allCat=b.dataset.c;drawAll()}});
-$("allGrid").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b)return;const p=byId(b.dataset.id);if(!p)return;closeAll();
- const pick=()=>{const i=L.findIndex(x=>x.id===p.id);if(i>=0)select(i)};
- if(st.cat===p.cat)pick();
- else if(st.cat){st.cat=p.cat;st.front=0;st.close=false;st.sel=null;st.angle=0;zoomTo(p.cat);build();$("where").textContent="The boutique · "+STANDS[p.cat].t;$("stand").scrollTop=0;pick()}
- else{openStand(p.cat);setTimeout(pick,RM?50:1350)}});
+$("viewAll").addEventListener("click",openAll);$("closeAll").addEventListener("click",closeAll);$("home").addEventListener("click",closeAll);
+$("allGrid").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b)return;const i=L.findIndex(x=>x.id===b.dataset.id);closeAll();if(i>=0){select(i);$("stand").scrollTop=0}});
 /* ---------- the owner's own products (added at /admin) ---------- */
 const ownerReady=fetch("/api/items").then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})).then(({items=[]})=>{
  const mine=items.filter(it=>STANDS[it.cat]&&it.image_keys&&it.image_keys.length).map(it=>({id:it.id,cat:it.cat,owner:true,
