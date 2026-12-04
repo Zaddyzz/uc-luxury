@@ -320,6 +320,7 @@ const ngn=n=>n==null?"Price on request":"₦"+n.toLocaleString("en-NG");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const byId=id=>PIECES.find(p=>p.id===id);
+const pageOf=p=>`https://uc-luxury.vercel.app/p/${p.id}`; /* share page: WhatsApp shows the product photo */
 const inCat=c=>PIECES.filter(p=>p.cat===c);
 PIECES.forEach(p=>p.imgs.forEach(k=>{const i=new Image();i.src=src(k)}));
 let bag=[];try{bag=JSON.parse(localStorage.getItem("ucbag4")||"[]")}catch(e){bag=[]}
@@ -426,7 +427,7 @@ function swapIn(el,html){if(RM){el.innerHTML=html;return}
  el.animate([{opacity:1},{opacity:0,transform:"translateY(-10px)"}],{duration:160,easing:"ease-in"}).finished.then(()=>{el.innerHTML=html;
   el.animate([{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],{duration:420,easing:"cubic-bezier(.2,.8,.2,1)"})})}
 function info(){const p=cur();
- if(p.sample){const alert=`https://wa.me/${WA}?text=${encodeURIComponent("Hello UC Luxury, please tell me when "+STANDS[st.cat].t.toLowerCase()+" arrive.")}`;
+ if(p.sample){const alert=`https://wa.me/${WA}?text=${encodeURIComponent(`Hello UC Luxury, please tell me when this lands:\n${p.n} in ${p.v} (${STANDS[st.cat].t})\nPhoto: ${pageOf(p)}`)}`;
   return `${st.close?`<button class="back" id="away">&larr; Back to the ${esc(STANDS[st.cat].t.toLowerCase())}</button>`:""}<p class="kicker"><span class="samp">Sample · AI-generated image</span></p><h1>${esc(p.n)} <em>in ${esc(p.v)}</em></h1><p class="price">Coming soon · not for sale yet</p><p class="desc">${esc(p.d)} Real pieces and prices appear here when UC Luxury stocks this stand.</p>${st.close?`<a class="btn glass" target="_blank" rel="noopener" href="${alert}"><span>Tell me when it lands</span><span>&rarr;</span></a>`:`<button class="link" id="closer">Take a closer look <span>&rarr;</span></button>`}`}
  if(!st.close)return `<p class="kicker">${esc(p.brand)}</p><h1>${esc(p.n)} <em>in ${esc(p.v)}</em></h1><p class="price">${ngn(p.p)}</p><p class="desc">${esc(p.d)}</p><button class="link" id="closer">Take a closer look <span>&rarr;</span></button>`;
  const sib=PIECES.filter(x=>x.g===p.g);
@@ -468,7 +469,7 @@ function lines(){
 function waLink(){const nm=$("nm").value.trim(),ph=$("ph").value.trim(),ad=$("ad").value.trim();
  if(!nm||!/^[0-9+ ]{10,15}$/.test(ph)||!ad){$("err").textContent="Add your name, a valid phone number and your address.";return null}
  $("err").textContent="";
- return "https://wa.me/"+WA+"?text="+encodeURIComponent(["Hello UC Luxury, I'd like to order:",...bag.map(l=>{const p=byId(l.id);return `- ${p.brand} ${p.n} (${p.v}, ${l.s}) x${l.q}${p.p==null?"":" = "+ngn(p.p*l.q)}`}),`Name: ${nm}`,`Phone: ${ph}`,`Address: ${ad}`].join("\n"))}
+ return "https://wa.me/"+WA+"?text="+encodeURIComponent(["Hello UC Luxury, I'd like to order:","",...bag.map((l,i)=>{const p=byId(l.id);return `${i+1}. ${p.brand} ${p.n}\n   Colour: ${p.v} · Size: ${l.s} · Qty: ${l.q}\n   Price: ${p.p==null?"On request":ngn(p.p*l.q)}\n   Photo: ${pageOf(p)}`}),"",`Name: ${nm}`,`Phone: ${ph}`,`Address: ${ad}`].join("\n"))}
 
 /* ---------- one click handler ---------- */
 let last=null;const bagEl=$("bag");
@@ -502,6 +503,9 @@ document.addEventListener("keydown",e=>{
 let sx=null;$("stand").addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
 $("stand").addEventListener("touchend",e=>{if(sx==null||!L.length||!st.cat)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)<50)return;st.close?turn():select(st.front+(dx<0?1:-1))},{passive:true});
 fit();
+(function deep(){const m=location.hash.match(/^#p=([\w-]+)$/),p=m&&byId(m[1]);if(!p)return;
+ $("door").hidden=true;document.body.classList.add("inside");$("hint").classList.add("gone");fit();
+ openStand(p.cat);setTimeout(()=>{const i=L.findIndex(x=>x.id===p.id);if(i>0)select(i)},RM?50:1400)})();
 window.UC={openStand};
 count();
 }
