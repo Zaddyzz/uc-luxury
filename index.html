@@ -82,6 +82,7 @@ body.inside header{opacity:1;pointer-events:auto}
 .hots .tag{opacity:0;pointer-events:none;transition:opacity .4s,transform .25s;z-index:2}
 @media(max-width:600px){.hots .tag{font-size:12px;padding:5px 10px}.hots .tag span,.hots .tag small{display:none}}
 body.inside:not(.zoomed) .hots .tag{opacity:1;pointer-events:auto}
+.hots .tag.off{opacity:0!important;pointer-events:none!important}
 .tag{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:99px;font-size:15px;white-space:nowrap;
  color:#fff;background:rgb(255 255 255/.16);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
  border:1px solid rgb(255 255 255/.38);box-shadow:inset 0 1px 0 rgb(255 255 255/.45),0 8px 22px rgb(22 20 18/.28);text-shadow:0 1px 2px rgb(0 0 0/.35)}
@@ -184,9 +185,7 @@ input,textarea{font:16px Jost,sans-serif;color:var(--ink);background:#fbfaf7;bor
 </header>
 
 <div id="floor" aria-label="Inside the UC Luxury boutique. Swipe to turn, tap a stand.">
-  <div class="view" data-v="0"><div class="fbox"><img alt="Left wall: sneaker shelves and the clothing rail"><div class="hots"></div></div></div>
-  <div class="view" data-v="1"><div class="fbox"><img alt="Back of the boutique: cap wall, watch counter and jewellery counter"><div class="hots"></div></div></div>
-  <div class="view" data-v="2"><div class="fbox"><img alt="Right wall: handbag cubbies, perfume shelves and the sunglasses stand"><div class="hots"></div></div></div>
+  <div class="view" data-v="0"><div class="fbox"><img alt="Inside UC Luxury: sneaker wall, clothing rail, cap wall, watch and jewellery counters, handbag cubbies, perfume shelves and a sunglasses stand"><div class="hots"></div></div></div>
   <button class="turnbtn l" id="turnL" aria-label="Turn left"><span>&larr;</span><b></b></button>
   <button class="turnbtn r" id="turnR" aria-label="Turn right"><b></b><span>&rarr;</span></button>
   <div class="vdots" id="vdots" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -306,20 +305,18 @@ $("chips").innerHTML=ORDER.map(k=>`<button data-stand="${k}">${STANDS[k].t} <b>$
 /* ---------- the shop floor: a photo you step into, zoom into a stand ---------- */
 /* ---------- the shop floor: three views, swipe or tap the arrows to turn ---------- */
 const VIEWS=[
- {name:"Sneakers & clothes",src:"img/room-left.webp",W:1920,H:1280,r:{sneakers:[50,120,860,1260],clothes:[935,470,1485,1150]}},
- {name:"Caps, watches & jewellery",src:"img/room-centre.webp",W:1920,H:1280,r:{caps:[565,535,1360,655],watches:[185,840,785,1160],jewellery:[1125,835,1735,1145]}},
- {name:"Bags, perfume & sunglasses",src:"img/room-right.webp",W:1920,H:1280,r:{bags:[845,90,1700,660],perfume:[850,670,1700,970],sunglasses:[465,980,1225,1275]}}
+ {name:"The boutique",src:"img/pano-1.webp",W:2352,H:1008,r:{sneakers:[0,30,580,990],clothes:[565,400,900,700],caps:[1015,440,1550,520],watches:[775,640,1200,870],jewellery:[1240,640,1750,775],bags:[1740,30,2352,490],perfume:[1745,520,2352,750],sunglasses:[1900,750,2352,925]}}
 ];
 const vEls=[...document.querySelectorAll("#floor .view")];
-let vi=1,stop=-1,base={s:1,tx:0,ty:0},geo={bw:0,bh:0,stops:[0]};
+let vi=0,stop=-1,base={s:1,tx:0,ty:0},geo={bw:0,bh:0,stops:[0]};
 const fboxOf=i=>vEls[i].querySelector(".fbox"),fbox0=()=>fboxOf(vi);
 const viewOf=k=>VIEWS.findIndex(v=>v.r[k]);
 vEls.forEach((el,i)=>{const V=VIEWS[i];el.querySelector("img").src=V.src;const pct=(v,t)=>(v/t*100).toFixed(3)+"%";
  el.querySelector(".hots").innerHTML=Object.entries(V.r).map(([k,[x0,y0,x1,y1]])=>`<button class="hot" data-stand="${k}" aria-label="${STANDS[k].t}" style="left:${pct(x0,V.W)};top:${pct(y0,V.H)};width:${pct(x1-x0,V.W)};height:${pct(y1-y0,V.H)}"></button>`).join("")+
  Object.entries(V.r).map(([k,[x0,y0,x1]])=>`<button class="tag${realN(k)?"":" soon"}" data-stand="${k}" style="left:${pct((x0+x1)/2,V.W)};top:${pct(y0,V.H)}">${STANDS[k].t} <small>${tagTxt(k)}</small></button>`).join("")});
 function setT(t,box=fbox0()){box.style.transform=`translate(${t.tx}px,${t.ty}px) scale(${t.s})`}
-function fit(){const vw=innerWidth,vh=innerHeight,ar=1.5,bh=vh,bw=Math.max(vw,bh*ar),h=bw/ar;
- const over=bw-vw,k=bw/1920;
+function fit(){const V0=VIEWS[vi],vw=innerWidth,vh=innerHeight,ar=V0.W/V0.H,bh=vh,bw=Math.max(vw,bh*ar),h=bw/ar;
+ const over=bw-vw,k=bw/V0.W;
  /* one stop per stand group: each swipe lands on the next stand */
  const stopsFor=V=>{if(over<40)return[-over/2];const xs=Object.values(V.r).map(r=>(r[0]+r[2])/2*k).sort((a,b)=>a-b),g=[];
   xs.forEach(x=>{const l=g[g.length-1];if(l&&x-l.x<vw*.55){l.x=(l.x*l.n+x)/(l.n+1);l.n++}else g.push({x,n:1})});
@@ -333,14 +330,15 @@ function ui(){vEls.forEach((el,i)=>{el.classList.toggle("cur",i===vi);el.classLi
  const L=$("turnL"),R=$("turnR"),last=geo.stops.length-1;
  L.hidden=vi===0&&stop===0;R.hidden=vi===VIEWS.length-1&&stop===last;
  L.querySelector("b").textContent=stop>0?"":VIEWS[vi-1]?VIEWS[vi-1].name:"";R.querySelector("b").textContent=stop<last?"":VIEWS[vi+1]?VIEWS[vi+1].name:"";
- [...$("vdots").children].forEach((d,i)=>d.classList.toggle("on",i===vi))}
+ const dots=$("vdots"),tot=geo.all.reduce((a,x)=>a+x.length,0),idx=geo.all.slice(0,vi).reduce((a,x)=>a+x.length,0)+stop;
+ if(dots.children.length!==tot)dots.innerHTML="<i></i>".repeat(tot);[...dots.children].forEach((d,i)=>d.classList.toggle("on",i===idx))}
 function go(dir){if(st.cat)return;const last=geo.stops.length-1;$("hint").classList.add("gone");
  if(dir>0&&stop<last){stop++}else if(dir<0&&stop>0){stop--}
- else{const nv=vi+dir;if(nv<0||nv>=VIEWS.length){setT(base);return}vi=nv;geo.stops=geo.all[vi];stop=dir>0?0:geo.stops.length-1}
- base={...base,tx:geo.stops[stop]};setT(base);ui();setTimeout(clampTags,1000)}
+ else{const nv=vi+dir;if(nv<0||nv>=VIEWS.length){setT(base);setTimeout(clampTags,800);return}vi=nv;geo.stops=geo.all[vi];stop=dir>0?0:geo.stops.length-1}
+ base={...base,tx:geo.stops[stop]};setT(base);ui();setTimeout(clampTags,800)}
 function jumpTo(i){if(i===vi)return;vEls.forEach(el=>el.classList.add("nodelay"));vi=i;stop=-1;fit();vEls[0].offsetWidth;vEls.forEach(el=>el.classList.remove("nodelay"))}
 /* keep every stand label fully on screen */
-function clampTags(){if(st.cat)return;vEls[vi].querySelectorAll(".tag").forEach(t=>{t.style.marginLeft="0px";t.style.marginTop="0px";const r=t.getBoundingClientRect(),pad=8;if(r.top<72)t.style.marginTop=(72-r.top)+"px";
+function clampTags(){if(st.cat)return;vEls[vi].querySelectorAll(".tag").forEach(t=>{t.style.marginLeft="0px";t.style.marginTop="0px";t.classList.remove("off");const r=t.getBoundingClientRect(),pad=8,cx=(r.left+r.right)/2;if(cx<20||cx>innerWidth-20){t.classList.add("off");return}if(r.top<72)t.style.marginTop=(72-r.top)+"px";
  let d=0;if(r.left<pad)d=pad-r.left;else if(r.right>innerWidth-pad)d=innerWidth-pad-r.right;t.style.marginLeft=d+"px"})}
 function zoomTo(key){const v=viewOf(key);if(v!==vi)jumpTo(v);const V=VIEWS[vi],box=fbox0();
  const [x0,y0,x1,y1]=V.r[key],k=box.offsetWidth/V.W,vw=innerWidth,vh=innerHeight,hdr=64;
@@ -348,7 +346,7 @@ function zoomTo(key){const v=viewOf(key);if(v!==vi)jumpTo(v);const V=VIEWS[vi],b
  let tx=vw/2-cx*s,ty=hdr+(vh-hdr)/2-cy*s;const W=box.offsetWidth*s,H=box.offsetHeight*s;
  tx=W<=vw?(vw-W)/2:Math.min(0,Math.max(vw-W,tx));ty=H<=vh-hdr?hdr+(vh-hdr-H)/2:Math.min(hdr,Math.max(vh-H,ty));
  setT({s,tx,ty});document.body.classList.add("zoomed")}
-function zoomOut(){setT(base);document.body.classList.remove("zoomed");setTimeout(clampTags,1150)}
+function zoomOut(){setT(base);document.body.classList.remove("zoomed");setTimeout(clampTags,800)}
 $("turnL").addEventListener("click",e=>{e.stopPropagation();go(-1)});$("turnR").addEventListener("click",e=>{e.stopPropagation();go(1)});
 addEventListener("keydown",e=>{if(!document.body.classList.contains("inside")||st.cat)return;if(e.key==="ArrowLeft")go(-1);if(e.key==="ArrowRight")go(1)});
 /* swipe: the room follows your finger, then turns */
@@ -356,9 +354,9 @@ let moved=false,sw=null;
 $("floor").addEventListener("pointerdown",e=>{if(st.cat||e.target.closest(".turnbtn"))return;sw={x:e.clientX,y:e.clientY,id:e.pointerId,dx:0}});
 $("floor").addEventListener("dragstart",e=>e.preventDefault());
 $("floor").addEventListener("pointermove",e=>{if(!sw||e.pointerId!==sw.id)return;sw.dx=e.clientX-sw.x;
- if(Math.abs(sw.dx)>8&&Math.abs(sw.dx)>Math.abs(e.clientY-sw.y)){const b=fbox0();b.classList.add("drag");setT({...base,tx:base.tx+sw.dx*.6})}});
+ if(Math.abs(sw.dx)>8&&Math.abs(sw.dx)>Math.abs(e.clientY-sw.y)){const b=fbox0();b.classList.add("drag");vEls[vi].querySelectorAll('.tag').forEach(t=>t.classList.add('off'));setT({...base,tx:Math.min(40,Math.max(innerWidth-geo.bw-40,base.tx+sw.dx))})}});
 const endSw=()=>{if(!sw)return;const dx=sw.dx;sw=null;fbox0().classList.remove("drag");
- if(Math.abs(dx)>45){moved=true;setTimeout(()=>moved=false,50);go(dx<0?1:-1)}else setT(base)};
+ if(Math.abs(dx)>45){moved=true;setTimeout(()=>moved=false,50);go(dx<0?1:-1)}else{setT(base);setTimeout(clampTags,800)}};
 addEventListener("pointerup",endSw);addEventListener("pointercancel",endSw);
 addEventListener("resize",()=>{vEls.forEach(el=>el.querySelector(".fbox").classList.add("nodelay"));fit();if(st.cat)zoomTo(st.cat);requestAnimationFrame(()=>vEls.forEach(el=>el.querySelector(".fbox").classList.remove("nodelay")))});
 $("enter").addEventListener("click",()=>{
@@ -366,7 +364,7 @@ $("enter").addEventListener("click",()=>{
  b.classList.add("nodelay");fit();setT({s:1.12,tx:base.tx-innerWidth*.06,ty:base.ty-innerHeight*.06});b.offsetWidth;b.classList.remove("nodelay");
  setTimeout(()=>{$("door").classList.add("in");setT(base)},RM?0:1500);
  setTimeout(()=>{document.body.classList.add("inside");$("door").hidden=true;clampTags();setTimeout(()=>$("hint").classList.add("gone"),6000)},RM?0:2200)});
-$("hint").textContent=innerWidth<700?"Swipe to turn around · tap a stand":"Use the arrows to turn around · click a stand";
+$("hint").textContent=innerWidth<700?"Swipe to look around · tap a stand":"Use the arrows to look around · click a stand";
 
 /* ---------- a stand ---------- */
 let L=[],els=[];const st={cat:null,front:0,close:false,angle:0,size:null,sel:null};
