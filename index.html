@@ -28,7 +28,7 @@ header{position:fixed;inset:0 0 auto;height:var(--hdr);z-index:40;display:flex;a
 .where{font-size:14px;color:var(--mute);flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bagbtn{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px}
 /* all products: a plain list for quick browsing */
-#all{position:fixed;inset:var(--hdr) 0 0;z-index:38;overflow-y:auto;background:var(--paper);padding:20px max(4vw,16px) 40px}
+#all{position:fixed;inset:var(--hdr) 0 0;z-index:38;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:var(--paper);padding:20px max(4vw,16px) 40px}
 #all[hidden]{display:none}
 .allbar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;max-width:1200px;margin:0 auto 14px}
 .allbar h2{margin:0;font-size:clamp(34px,6vw,52px);line-height:1}
@@ -124,7 +124,7 @@ body.inside #chips{opacity:1;pointer-events:auto}
 body.inside .hint{opacity:1}body.inside .hint.gone{opacity:0}
 
 /* ---------- stand (after zoom) ---------- */
-#stand{position:fixed;inset:var(--hdr) 0 0;z-index:35;overflow-y:auto;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s;
+#stand{position:fixed;inset:var(--hdr) 0 0;z-index:35;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s;
  /* the walnut slat wall, lit from above by warm spots, with a glow where the product sits */
  --paper:#23160d;--ink:#f7eddd;--mute:#dcc8a8;--line:rgb(255 255 255/.24);--gold:#e7c27a;color:var(--ink);
  background:
@@ -137,6 +137,7 @@ body.inside .hint{opacity:1}body.inside .hint.gone{opacity:0}
   repeating-linear-gradient(90deg,#5e3b24 0 20px,#4d301d 20px 25px,#26170d 25px 29px,#3d2616 29px 31px),
   #3a2416}
 #stand .info{text-shadow:0 1px 10px rgb(0 0 0/.45)}
+#stand>*{max-width:100vw}#stand .stage,#stand .bar2{overflow-x:clip}
 /* glass bubble, same as the stand labels on the shop floor */
 .btn.glass{border-radius:99px;color:#fff;background:rgb(255 255 255/.16);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
  border:1px solid rgb(255 255 255/.38);box-shadow:inset 0 1px 0 rgb(255 255 255/.45),0 8px 22px rgb(22 20 18/.28);text-shadow:0 1px 2px rgb(0 0 0/.35);transition:background .2s}
@@ -527,6 +528,11 @@ document.addEventListener("keydown",e=>{
 let sx=null;$("stand").addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
 $("stand").addEventListener("touchend",e=>{if(sx==null||!L.length||!st.cat)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)<50)return;st.close?turn():select(st.front+(dx<0?1:-1))},{passive:true});
 fit();
+/* swipe the line-up left or right to change product (the page itself only scrolls up and down) */
+{let sx=null,sy=0;const stg=$("stage");
+ stg.addEventListener("touchstart",e=>{if(!st.cat||e.touches.length>1||e.target.closest("button,a,input,select"))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+ stg.addEventListener("touchend",e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&!st.close&&L.length>1)select(st.front+(dx<0?1:-1))},{passive:true});}
 /* ---------- "View all" on a stand: every product on that stand as a plain list ---------- */
 function drawAll(){const k=st.cat;if(!k)return;const list=inCat(k);
  $("allT").innerHTML=`All <em>${esc(STANDS[k].t.toLowerCase())}</em>`;$("closeAll").textContent="← Back to the "+STANDS[k].t.toLowerCase();
