@@ -318,6 +318,18 @@ input,textarea{font:16px Jost,sans-serif;color:var(--ink);background:#fbfaf7;bor
 .addr.inbag b{font-family:"Instrument Serif",serif;font-weight:400;font-size:20px;color:var(--gold2)}
 .addr small{opacity:.75;font-size:12px}
 #door.zoom .addr{opacity:0;transition:opacity .4s}
+
+/* address lettering on the signboard, either side of the logo */
+#door .photo{container-type:inline-size}
+.sign{position:absolute;inset:0;pointer-events:none}
+.sign>a,.sign>span{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;text-align:center;white-space:nowrap;font-family:Jost,sans-serif;font-weight:500;text-transform:uppercase;letter-spacing:.12em;line-height:1.45;color:#e7c27a;text-decoration:none;text-shadow:0 0 6px rgb(231 194 122/.35),0 1px 1px rgb(0 0 0/.8)}
+.sign>span{display:flex;flex-direction:column;align-items:center}
+.sign>span a{color:#e7c27a;text-decoration:none;border-bottom:1px solid rgb(231 194 122/.6)}
+.wide .sign>a,.wide .sign>span{top:31.9%;font-size:clamp(9px,.82cqw,15px)}
+.wide .sign .sl{left:31%}.wide .sign .sr{left:69%}
+.tall .sign>a,.tall .sign>span{top:35.6%;font-size:clamp(7px,1.85cqw,13px)}
+.tall .sign .sl{left:23.5%}.tall .sign .sr{left:76.5%}
+#door.zoom .sign{opacity:0;transition:opacity .4s}
 </style>
 </head>
 <body>
@@ -339,15 +351,14 @@ input,textarea{font:16px Jost,sans-serif;color:var(--ink);background:#fbfaf7;bor
 <section id="door" aria-label="UC Luxury storefront">
   <div class="photo wide" role="img" aria-label="The UC Luxury storefront at dusk, lit windows showing sneakers, clothes and watches">
     <img src="img/open-wide.webp" alt="">
-    <div class="doorway"><i class="leaf l"></i><i class="leaf r"></i></div>
+    <div class="doorway"><i class="leaf l"></i><i class="leaf r"></i></div><div class="sign" aria-label="Address"><a class="sl" href="https://www.google.com/maps/search/?api=1&amp;query=Vegas%20Complex%2C%204%20Ugbor%20Road%2C%20GRA%2C%20Benin%20City" target="_blank" rel="noopener" aria-label="Open Vegas Complex, 4 Ugbor Road, GRA, Benin City in Google Maps">Vegas Complex<br>4 Ugbor Road<br>by Morzi Hotel</a><span class="sr"><span>Etete Quarter, GRA<br>Benin City</span><a href="tel:+2349121915943">0912 191 5943</a></span></div>
   </div>
   <div class="photo tall" role="img" aria-label="The UC Luxury storefront at dusk, lit windows showing sneakers, clothes and watches">
     <img src="img/open-tall.webp" alt="">
-    <div class="doorway"><i class="leaf l"></i><i class="leaf r"></i></div>
+    <div class="doorway"><i class="leaf l"></i><i class="leaf r"></i></div><div class="sign" aria-label="Address"><a class="sl" href="https://www.google.com/maps/search/?api=1&amp;query=Vegas%20Complex%2C%204%20Ugbor%20Road%2C%20GRA%2C%20Benin%20City" target="_blank" rel="noopener" aria-label="Open Vegas Complex, 4 Ugbor Road, GRA, Benin City in Google Maps">Vegas Complex<br>4 Ugbor Road<br>by Morzi Hotel</a><span class="sr"><span>Etete Quarter, GRA<br>Benin City</span><a href="tel:+2349121915943">0912 191 5943</a></span></div>
   </div>
   <p class="welcome">Welcome to <em>UC Luxury</em></p>
-  <div class="dfoot"><button class="enter" id="enter">Enter the boutique</button>
-  <address class="addr"><span>Vegas Complex, 4 Ugbor Road, adjacent to Morzi Hotel, Etete Quarter, GRA, Benin City</span><span class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Vegas%20Complex%2C%204%20Ugbor%20Road%2C%20GRA%2C%20Benin%20City" target="_blank" rel="noopener">Open in Maps</a><a href="tel:+2349121915943">Call 0912 191 5943</a></span></address></div>
+  <button class="enter" id="enter">Enter the boutique</button>
 </section>
 <p class="hint" id="hint">Tap a stand to step closer</p>
 <nav id="chips" aria-label="Stands"></nav>
