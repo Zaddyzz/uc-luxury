@@ -308,6 +308,16 @@ input,textarea{font:16px Jost,sans-serif;color:var(--ink);background:#fbfaf7;bor
 #m3close{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:48px;height:48px;border-radius:50%;font-size:28px;line-height:1;color:#fff;background:rgb(255 255 255/.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgb(255 255 255/.38);z-index:2}
 .arbtn{position:absolute;left:50%;bottom:calc(56px + env(safe-area-inset-bottom));transform:translateX(-50%);min-height:46px;padding:0 20px;border-radius:99px;font-size:15px;color:#fff;background:rgb(231 194 122/.30);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgb(231 194 122/.85)}
 #stand .v3d{background:rgb(231 194 122/.30);border-color:rgb(231 194 122/.85)}
+
+/* address: front door + bag drawer */
+.dfoot{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.addr{pointer-events:auto;font-style:normal;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:340px;text-align:center;font-size:13px;line-height:1.4;color:#fff;padding:12px 16px;border-radius:18px;background:rgb(30 21 14/.42);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgb(255 255 255/.28)}
+.addr .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.addr a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:99px;color:#fff;text-decoration:none;font-size:13px;background:rgb(255 255 255/.14);border:1px solid rgb(231 194 122/.75)}
+.addr.inbag{margin:0 20px 22px;max-width:none}
+.addr.inbag b{font-family:"Instrument Serif",serif;font-weight:400;font-size:20px;color:var(--gold2)}
+.addr small{opacity:.75;font-size:12px}
+#door.zoom .addr{opacity:0;transition:opacity .4s}
 </style>
 </head>
 <body>
@@ -336,7 +346,8 @@ input,textarea{font:16px Jost,sans-serif;color:var(--ink);background:#fbfaf7;bor
     <div class="doorway"><i class="leaf l"></i><i class="leaf r"></i></div>
   </div>
   <p class="welcome">Welcome to <em>UC Luxury</em></p>
-  <button class="enter" id="enter">Enter the boutique</button>
+  <div class="dfoot"><button class="enter" id="enter">Enter the boutique</button>
+  <address class="addr"><span>Vegas Complex, 4 Ugbor Road, adjacent to Morzi Hotel, Etete Quarter, GRA, Benin City</span><span class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Vegas%20Complex%2C%204%20Ugbor%20Road%2C%20GRA%2C%20Benin%20City" target="_blank" rel="noopener">Open in Maps</a><a href="tel:+2349121915943">Call 0912 191 5943</a></span></address></div>
 </section>
 <p class="hint" id="hint">Tap a stand to step closer</p>
 <nav id="chips" aria-label="Stands"></nav>
@@ -352,7 +363,7 @@ input,textarea{font:16px Jost,sans-serif;color:var(--ink);background:#fbfaf7;bor
 
 <div class="layer" id="bag" role="dialog" aria-modal="true" aria-labelledby="bagT">
   <div class="scrim" data-close></div>
-  <div class="panel"><div class="ph2"><h2 id="bagT">Your bag</h2><button class="x" data-close aria-label="Close bag">&times;</button></div><div class="lines" id="lines"></div><div class="foot" id="foot"></div></div>
+  <div class="panel"><div class="ph2"><h2 id="bagT">Your bag</h2><button class="x" data-close aria-label="Close bag">&times;</button></div><div class="lines" id="lines"></div><div class="foot" id="foot"></div><address class="addr inbag"><b>Find us</b><span>Vegas Complex, 4 Ugbor Road, adjacent to Morzi Hotel, Etete Quarter, GRA, Benin City</span><span class="acts"><a href="https://www.google.com/maps/search/?api=1&amp;query=Vegas%20Complex%2C%204%20Ugbor%20Road%2C%20GRA%2C%20Benin%20City" target="_blank" rel="noopener">Open in Maps</a><a href="tel:+2349121915943">Call 0912 191 5943</a></span><small>Call before you visit.</small></address></div>
 </div>
 
 <script>
